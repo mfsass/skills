@@ -1,6 +1,7 @@
 # 20 Principles of UX and Animation — Machine-Readable Law Table
 # Shared source of truth for deterministic probes (slop-lint.mjs / ui-eval.mjs)
 # and the cold visual reviewer (agents/reviewer.md).
+# A threshold is the law's floor or a starting value, not one look. Where several styles meet a law, any of them passes.
 
 version: "1.0.0"
 laws:
@@ -11,9 +12,9 @@ laws:
     name: Squash and stretch
     probe_type: code
     rule_id: UX-PRESS-STATE
-    threshold: ":active scale(0.96-0.98) on tactile interactive controls"
+    threshold: "Visible :active response within about 100ms: scale 0.96-0.98, 1-4px travel, a shadow or inset change, or a fill change. One press style per control kind, used the same way across the page (a switch thumb squash next to a button press is fine)."
     exception: "Static text links or disabled controls"
-    observable_check: "Pressed buttons show crisp compression without distorting typography."
+    observable_check: "Pressed buttons answer clearly without distorting typography."
 
   - id: LAW-02
     number: 2

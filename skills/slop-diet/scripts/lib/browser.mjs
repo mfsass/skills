@@ -136,6 +136,8 @@ async function launchChrome(chromePath, timeout) {
           return out.result.value;
         },
         wait: (ms) => new Promise((res) => setTimeout(res, ms)),
+        // Desktop-style resize of the same page (no reload, no mobile emulation): for width sweeps.
+        resize: (width, height) => cmd('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }),
         async screenshot(path, fullPage) {
           const params = { format: 'png' };
           if (fullPage) {
@@ -180,6 +182,7 @@ function playwrightAdapter(browser) {
         goto: (url) => page.goto(url, { waitUntil: 'load' }),
         evaluate: (fn, arg) => page.evaluate(fn, arg),
         wait: (ms) => page.waitForTimeout(ms),
+        resize: (width, height) => page.setViewportSize({ width, height }),
         screenshot: (path, fullPage) => page.screenshot({ path, fullPage, animations: 'allow', caret: 'initial' }),
         close: () => page.close(),
       };

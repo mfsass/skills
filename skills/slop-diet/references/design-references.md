@@ -1,131 +1,59 @@
-# Design References: Pick One Proven System, or Derive One
+# Design References: Pick One Archetype or System, or Derive One
 
-Invented palettes read as "weird colors". Defaults read as "generic". Pick ONE reference below, copy its structure, spacing and neutrals as a block, and take the accent hue from the product's domain. Or derive palette and type from the brief's own world (see "Derive from the brief's world" below). Either way: one neutral family, one accent, contrast checked. The reference's own hue (Linear indigo, Stripe violet) is a placeholder, not a recommendation. Do not mix two references on one screen.
+Invented palettes read as "weird colors". Defaults read as "generic". Either pick ONE archetype or system below and read only its file, or derive palette and type from the brief's own world. Either way: one neutral family, one accent, contrast checked. Do not mix two systems on one screen.
 
-The hex values approximate the public look of each product. They are a starting kit, not the brand. Do not copy logos, names or product copy. A host `DESIGN.md` or token file always wins over this page.
+A system file copies the structure, spacing and neutrals of a public product as a block. Its own hue (Linear indigo, Stripe violet) is a placeholder: take the accent from the product's domain. The hex values approximate the public look. They are a starting kit, not the brand. Do not copy logos, names or product copy. A host `DESIGN.md` or token file always wins. All type stacks work offline (no CDN). Name the system in the plan: `Reference: Linear Dark, accent hue 158`.
 
-All type stacks work offline (no CDN). Name the reference in your first plan line: `Reference: Linear Dark, accent hue 158`.
+## Pick by surface, then load one file
 
-## Pick by surface
+Archetypes come from the owner's inspiration vote: the loved cards show the real product, data or main control, big and working. Pick the archetype first and derive the palette from the brief. Take a system instead only when the brief fits its whole look. A recipe is one worked look: keep its idea, and change any value that does not fit the product.
 
-| Surface | First choice | Second choice |
+| Surface | Archetype (first choice) | System (if the brief fits its look) |
 |---|---|---|
-| Ops console, triage table, dev tool | Linear Dark | Vercel Mono |
-| Checkout, billing, forms, fintech | Stripe Light | Vercel Mono |
-| Pricing, configurator, hardware, audio | Teenage Engineering / Braun | Raycast Dark |
-| Marketing hero for a technical product | Vercel Mono | Stripe Light |
-| Long-read, research, editorial launch, lifestyle brand | Stripe Press / Kinfolk Editorial | Stripe Light |
-| Command palette, launcher, keyboard tool | Raycast Dark | Linear Dark |
-| Calendar, scheduling, booking, timeline | Notion Calendar (Cron) | Linear Dark |
+| Landing for a product with a UI, data or a flow | [Product as proof](systems/product-as-proof.md) | [Vercel Mono](systems/vercel-mono.md), [Stripe Light](systems/stripe-light.md) |
+| Converter, calculator, configurator, pricing, booking | [Control as hero](systems/control-as-hero.md) | [Teenage Engineering / Braun](systems/teenage-engineering-braun.md), [Notion Calendar (Cron)](systems/notion-calendar.md) |
+| Consumer app, onboarding, learning, habits, wallet | [Tactile chunky](systems/tactile-chunky.md) | none |
+| Dashboard, ledger, triage table, admin, settings | [Calm dense operate](systems/calm-dense-operate.md) | [Linear Dark](systems/linear-dark.md), [Stripe Light](systems/stripe-light.md) |
+| Docs, guide, long-read, reader | [Designed reading](systems/designed-reading.md) | [Stripe Press / Kinfolk Editorial](systems/stripe-press-kinfolk.md) |
+| Command palette, launcher, keyboard tool | [Calm dense operate](systems/calm-dense-operate.md) | [Raycast Dark](systems/raycast-dark.md) |
 
-## Linear Dark: calm operational density
+Name the pick in the plan: `Reference: control as hero, derived (workshop bench), accent hue 28`. Do not copy a real product's look, logo or copy.
 
-```css
---bg:#08090A; --surface:#101113; --raised:#16171A; --line:#23252A;
---ink:#F7F8F8; --ink-2:#B4B6BC; --muted:#8A8F98; --accent:#5E6AD2;
---danger:#EB5757; --ok:#4CB782;
-font-family: "Inter", -apple-system, "SF Pro Text", system-ui, sans-serif;
-font-feature-settings: "cv11", "ss01"; --mono: ui-monospace, "SF Mono", Menlo, monospace;
-```
-- Scale: 13px UI labels, 14px table and row text (Operate dense UI, not running prose), 20px page title (weight 600, -0.01em). Rows 40px at 1024px+ (Operate exception in craft-floor.md), 44px at touch widths. Spacing 4/8/12/16/24/32.
-- Radius 6px controls, 8px panels. One-pixel `--line` borders, no shadows on dark.
-- Status: text label in `--ink-2` plus a 12px monochrome stroke icon. Severity as plain text weight (`P1` bold `--ink`, `P2` regular `--ink-2`). Color only for `--danger` text on breach.
-- Motion: hover background `--raised` in 140ms. Panel slides 12px plus opacity in 350ms `cubic-bezier(.2,.8,.2,1)` (drawer row in craft-floor.md).
+## Derive from the brief's world
 
-## Stripe Light: trustworthy transactional clarity
+When no system fits, or the brief names a material, era or place, build the tokens from it instead. Put these in the plan's Reference and Art direction lines: the physical scene (slate and amber trace for audio gear; newsprint and vermilion ink for a magazine), the neutral family it implies, one accent taken from it, and a type pairing (serif display with sans body, geometric display with mono, humanist sans). Then check every text and surface pair for contrast. The floor stays; the look is yours. Open choices: surface material and polarity, type pairing, layout shape (split, editorial column, grid, full-bleed stage, dense table), how groups separate (hairlines, tonal blocks, soft elevation, inset panels), and the accent's job.
 
-```css
---bg:#F6F9FC; --surface:#FFFFFF; --line:#E3E8EE; --ink:#0A2540;
---ink-2:#425466; --muted:#697386; --accent:#635BFF; --accent-ink:#FFFFFF;
---ok:#0E6245; --danger:#DF1B41;
-font-family: -apple-system, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
---mono: ui-monospace, "SF Mono", Menlo, monospace;
-```
-- Scale: 16px body, 13px labels (weight 500, sentence case), 28px title (weight 600, -0.015em), 40px total amounts with `tabular-nums`.
-- Spacing 8/12/16/24/32/48. Inputs 44px tall, radius 6px, 1px `--line` border, focus `0 0 0 3px rgba(99,91,255,.25)` plus `--accent` border.
-- Surfaces: white card on `--bg`, shadow `0 1px 1px rgba(10,37,64,.04), 0 4px 12px rgba(10,37,64,.06)`.
-- Selected option: 2px `--accent` border, a 16px check icon and a light accent tint. No tag pill.
-- Motion: button press `scale(.97)` in 120ms. Total amount cross-fades in 160ms when it changes.
+The plan's art direction sentence comes from this scene. Test it: would the same look fit an unrelated product? If yes, revise. Surfaces must read as distinct levels, never flat white on white. Choose the means: a deep or saturated band that holds content (a summary, the focal panel, a footer), tonal panels, elevation, or a framed product field.
 
-## Vercel Mono: high-contrast engineering marketing
+## Ready palettes (when the brief gives no brand colour)
 
-```css
---bg:#FFFFFF; --surface:#FAFAFA; --line:#EAEAEA; --ink:#0A0A0A;
---ink-2:#444444; --muted:#666666; --accent:#0070F3;
-font-family: "Geist", "Inter", -apple-system, "Helvetica Neue", Arial, sans-serif;
---mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
-```
-- Scale: 64-80px hero (weight 600, -0.04em, line-height 1.0), 18px lede, 16px body, 14px UI labels.
-- Grid: 12 columns, 24px gutter, visible 1px `--line` grid lines as the structure.
-- Accent appears on links and one data line only. Buttons are ink fill or white with `--line` border, radius 6px, 44px tall.
-- Motion: hover lifts nothing. It swaps the fill (`#0A0A0A` to `#333`) in 120ms. One staged entrance for the hero artifact only.
+Pick one and keep it: the brand hue carries buttons, selection, focus and links; the accent marks the one highlight or one warm CTA; neutrals are tinted toward the brand. Ratios are WCAG 2 contrast, computed. White text on brand and band; ink text on the accent fill (white fails on every accent here, 1.7-3.7). The field border is the input edge (3:1+ on bg); `line` is a decorative hairline only. Status: success `#15803D`, danger `#B91C1C`, warning `#B45309` (amber-700, not a yellow fill), white text 5.0 / 6.5 / 5.0, always with a text label.
 
-## Teenage Engineering / Braun: tactile hardware
+| Palette (fits) | Brand, white text | Band; accent text on it | Accent fill, ink text | Accent as text on bg | Ink / bg / muted / line / field |
+|---|---|---|---|---|---|
+| Forest + ember (booking, SaaS) | `#065F46` 7.7 | `#064E3B` 9.7; `#FDBA74` 5.8 | `#F97316` 5.9 | `#C2410C` 4.8 | `#10231B` / `#F5F8F6` / `#4A5F55` 6.4 / `#D7E2DB` / `#6B7F75` 4.0 |
+| Navy + coral (fintech, dashboard) | `#1E3A8A` 10.4 | `#14213D` 16.0; `#FF6B57` 5.7 | `#FF6B57` 6.4 | `#B83A2A` 5.3 | `#0F172A` / `#F5F7FB` / `#475569` 7.1 / `#D9E0EC` / `#64748B` 4.4 |
+| Teal + terracotta (settings, productivity) | `#0F766E` 5.5 | `#134E4A` 9.5; `#F4A08E` 4.6 | `#E2725B` 5.7 | `#B4472F` 5.0 | `#1C1917` / `#F4F7F6` / `#4B5E5E` 6.4 / `#D5E0E0` / `#6B7F7F` 3.9 |
+| Indigo + orange (dev tool) | `#4338CA` 7.9 | `#312E81` 11.4; `#FB923C` 5.0 | `#FB923C` 7.1 | `#C2410C` 4.8 | `#1E1B4B` / `#F7F7FC` / `#4F4F6B` 7.4 / `#DEDEEC` / `#71718C` 4.4 |
+| Ink + vermilion (editorial landing) | `#111827` 17.7 | `#0B0F19` 19.2; `#F08A6C` 7.8 | `#E4572E` 4.8 | `#B8341A` 5.6 | `#111827` / `#FAF9F7` / `#57534E` 7.3 / `#E5E2DC` / `#78716C` 4.6 |
+| Aubergine + rose (consumer app) | `#6B21A8` 8.7 | `#3B0764` 15.0; `#FB7185` 5.6 | `#FB7185` 6.5 | `#BE123C` 5.9 | `#1F1330` / `#FAF7FC` / `#5B4B6B` 7.4 / `#E6DDF0` / `#7E6E8E` 4.4 |
+| Clay + peach, one family (craft, food) | `#9A3412` 7.3 | `#7C2D12` 9.4; `#FDBA74` 5.6 | `#FDBA74` 10.4 | `#9A3412` 6.9 | `#1C1917` / `#FAF8F5` / `#57534E` 7.2 / `#E7E0D8` / `#78716C` 4.5 |
+| Charcoal + violet, dark (dev or AI tool) | `#7C3AED` 5.7 | surface `#161B22`, text `#E6EDF3` 14.6 | `#FDBA74`, text `#0E1117` 11.2 | `#A78BFA` 6.4 on surface | `#E6EDF3` / `#0E1117` / `#9BA7B4` 7.1 / `#30363D` / `#6E7681` 3.8 |
 
-```css
---bg:#E4E4E0; --surface:#F2F2EF; --panel:#1C1C1C; --line:#C9C9C4;
---ink:#141414; --ink-2:#4A4A47; --accent:#FF5A00; --accent-ink:#141414;
-font-family: "Helvetica Neue", "Neue Haas Grotesk Text", Arial, sans-serif;
---mono: ui-monospace, "SF Mono", Menlo, monospace;
-```
-- Neutral cool-grey shell, never cream. Use the orange in ONE role: the active control (selected tier ring, toggle on, primary key). Nothing else is orange.
-- Scale: 56px tier prices (weight 500, tabular-nums), 16px body, 12px mono specs.
-- Controls read as physical keys: 48px tall, radius 10px, inset `0 -2px 0 rgba(0,0,0,.18)` on rest. On press it removes the inset and moves `translateY(2px)` and scales `.97` in 120ms, ease-out. It releases in 140ms, ease-out, with no overshoot.
-- Highlighted tier: `--panel` dark card with `--surface` text. It is not a second accent color.
+## Adapt the system to the prompt
 
-## Stripe Press / Kinfolk Editorial: book-grade reading
-
-```css
---bg:#FFFFFF; --surface:#F4F4F2; --ink:#111111; --ink-2:#3D3D3D;
---muted:#6B6B6B; --line:#DADADA; --accent:#1F3A93;
-font-family (display): "Iowan Old Style", "Charter", ui-serif, Georgia, serif;
-font-family (body): -apple-system, "SF Pro Text", system-ui, sans-serif;
-```
-- White paper and true ink. Do not use cream, terracotta or clay accents unless the brand or brief calls for them. They read as the generic AI palette when nothing in the brief asks for them.
-- Scale: 72-96px serif display (weight 400, -0.02em), 18px body with 1.6 line-height and 65ch measure.
-- One deep ink accent for links and figure numbers. Images sit on the text grid and share its left edge.
-- Kinfolk variant for lifestyle and food brands: large full-bleed photography with generous white margins, a quiet grotesk for UI, and photos that carry the color. The UI stays monochrome.
-
-## Raycast Dark: keyboard-first launcher
-
-```css
---bg:#0C0C0E; --surface:#161618; --raised:#1F1F22; --line:#2A2A2E;
---ink:#FFFFFF; --ink-2:#A0A0A8; --accent:#FF6363;
-font-family: "Inter", -apple-system, system-ui, sans-serif; --mono: ui-monospace, "SF Mono", monospace;
-```
-- Scale: 14px row text in 44px rows, 12px `kbd` hints in mono with a 1px `--line` border.
-- Selected row: `--raised` or accent-tinted background with the label in weight 500. Never a dot or a one-side bar.
-- Motion: list selection moves instantly. The window opens with `scale(.98)` to 1 and opacity over the modal timing in craft-floor.md.
-
-## Notion Calendar (Cron): precise time and scheduling
-
-```css
---bg:#FFFFFF; --surface:#F7F7F5; --line:#E9E9E7; --ink:#191919;
---ink-2:#5F5E5B; --muted:#9B9A97; --accent:#2383E2; --now:#E03E3E;
-font-family: "Inter", -apple-system, "SF Pro Text", system-ui, sans-serif;
-```
-- Scale: 12px time gutter in `--muted`, 13px event titles weight 500, 22px date header.
-- Events are solid blocks in a light tint of their calendar color with ink text, radius 4px. The only line in red is the "now" rule.
-- Keyboard-first: every action has a `kbd` hint. Drag snaps to 15-minute steps with a 120ms ease.
-
-## Adapt the reference to the prompt
-
-The reference fixes the structure. The prompt sets the personality. Adjust these four dials, and nothing else:
+The system fixes the structure. The prompt sets the personality through these four dials:
 
 | Dial | Read from the prompt | Example |
 |---|---|---|
 | Accent hue | Brand name, product material, domain color | Coffee roastery: Stripe Light with a deep espresso-brown ink and a forest-green accent, not clay |
 | Polarity | Where and how long the user works | Studio software at night: dark. Checkout: always light |
 | Density | Expert daily use versus first visit | Triage at 1024px+: 40px rows. Marketing: 96px sections |
-| Ambition | Is the screen a tool or a stage? | Tool: one short entrance on the focal element, no hero sequence. Stage: one hero sequence, optional WebGL |
-
-## Derive from the brief's world
-
-When no reference fits, or the brief names a material, era or place, build the tokens from it instead. Write four lines before any markup: the physical scene (slate and amber trace for audio gear; newsprint and vermilion ink for a magazine), the neutral family it implies, one accent taken from it, and a type pairing (serif display with sans body, geometric display with mono, humanist sans). Then check every text and surface pair for contrast. The floor stays; the look is yours. Open choices: surface material and polarity, type pairing, layout shape (split, editorial column, grid, full-bleed stage, dense table), how groups separate (hairlines, tonal blocks, soft elevation, inset panels), and the accent's job.
+| Boldness | The plan's level: quiet, distinctive, showpiece | Boldness is product theatre: the product, data or main control big and working. Quiet: type and colour only. Showpiece: one hero sequence, WebGL rarely |
 
 ## When to use WebGL, Three.js or scroll choreography
 
-Use it only when all three are true:
+Rare. The owner scored WebGL, 3D toys and art-site experiments Meh; product theatre wins. Use it only when all three are true:
 1. The plan says "showpiece" and the surface is marketing or a launch.
 2. The 3D or scroll scene shows the product's real subject: a room's sound field, a device, a data flow. Never abstract blobs or particles.
 3. A static frame of the scene still works as the hero image, for reduced motion and slow devices.
@@ -136,16 +64,19 @@ Rules: one canvas per page. Under 60 KB of hand-written code with no CDN, or a C
 
 | Area | Good (passes the two-second look) | Bad (voted down) |
 |---|---|---|
-| Status in a table | `Investigating` in `--ink-2`, weight 500 | 7px colored `::before` dot plus the same word |
-| Option card | 2px ink border and a check icon on the selected card | Colored roast "beans" and a "Save 10%" pill on every card |
+| Status in a table | `Investigating` in `--ink-2`, weight 500; `Breached` in `--danger` text | 7px colored `::before` dot plus the same word |
+| Option card | 2px accent border, 4-10% tint and heavier weight on the selected card, no tick | Colored roast "beans" and a "Save 10%" pill on every card |
 | Palette | Linear neutrals plus one indigo accent | Purple, teal, orange and pink tokens on one pricing page |
 | Hero image | Top edge aligned with the headline, fixed aspect ratio, sits on the grid | Image floating mid-height next to a short paragraph |
 | Section start | Heading directly on the page background | An empty colored band above the heading |
 | Hero copy | "Hear the room before you build it." | "Unlock next-gen acoustic intelligence." |
-| Interaction | Press moves 1px and scales .97 in 120ms, totals cross-fade | Hover changes nothing, or every card floats up 8px |
+| Interaction | Every control answers hover and press within about 120ms in the page's own style (a press-in, a fill, a shadow drop); totals update visibly | Hover changes nothing, or every card floats up 8px |
 
-## Shared rules for every reference
+## Shared rules for every system
 
-- One accent, one job: action, selection, key data mark or one highlight. Each use must have that job; remove any that is decoration. Do not cap the count, since the accent covers about 10% of the area (craft-floor.md).
-- Neutrals carry most text; panels and the focal field carry tint. Status, severity and category are text, weight, or a monochrome icon.
-- Keep the reference's spacing scale. Do not add off-scale values like 13px or 22px gaps.
+- One brand hue plus at most one accent hue from the brand family already on the page (band, logo, host tokens), plus neutrals: primary buttons, selected states, focus and progress use the brand hue or one warm complementary CTA hue (orange on green); status red, amber and green stay in chips, deltas and alerts with a text label, under 5% of the page area, and no third saturated hue fills a band, section or button. In edit or refine briefs use only the host tokens; make any new value a `color-mix()` tint of one, and list new hex values in the final report. A state change that changes a fill re-checks the text contrast on it.
+- Text on a coloured fill (button, badge, chip, band) is computed, never assumed white: white fails 4.5:1 on mid-light fills (orange-500 2.8, coral 2.8, emerald-500 2.5, sky-500 2.8, amber-500 2.2), so use the ink or darken the fill to its 700 step.
+- One accent, functional jobs only: action, selection, key data mark or one highlight. Remove any use that is decoration. Do not cap the count, since the accent covers about 10% of the area (craft-floor.md).
+- Neutrals carry most text; panels and the focal field carry tint.
+- Status is a text label. It may also carry a semantic colour (danger, warning, ok) or a monochrome icon. Severity and category are text or weight. Never a decorative marker: no dot, blob or coloured pill that repeats the label.
+- Keep the system's spacing scale. Do not add off-scale values like 13px or 22px gaps.
