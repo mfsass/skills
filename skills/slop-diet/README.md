@@ -61,22 +61,32 @@ Copy this folder (`skills/slop-diet/`) into `.agents/skills/` (Codex, Cursor) or
 
 We put slop-diet head to head with the leading front-end skills: [Impeccable](https://github.com/pbakaus/impeccable), [taste-skill](https://github.com/Leonxlnx/taste-skill) and Anthropic's [`frontend-design`](https://github.com/anthropics/skills). In our tests it followed the UI and UX laws most consistently.
 
-### By the numbers
+### By the numbers (v0.9.1)
 
-Same prompts, same model (Claude Haiku), against taste-skill, Impeccable and `frontend-design`:
+Blind judges ranked the pages without knowing which skill built them. All builds on Claude Sonnet.
 
-- **11 to 14% higher** on our design-law checks than each of them.
-- **Touch targets pass in every build**, against 20 to 44% for the others.
-- **Fewer floor failures:** 1 of 4 builds, against 4 of 4 for every other skill.
+| Setup | Mean rank on 11 briefs (1 = best) | First place |
+|---|---|---|
+| slop-diet v0.9.1 | **1.64** | 8 of 11 |
+| Impeccable | 4.73 | 0 |
+| `frontend-design` | 4.91 | 1 |
+| taste-skill | 5.09 | 0 |
+| No skill | 5.73 | 0 |
 
-On Claude Sonnet, against Impeccable, it also used about half the tokens and cost about 20% less per build.
+<sub>Two earlier slop-diet versions were also in the round (mean rank 2.91 and 3.00), so the ranks run from 1 to 7.</sub>
 
 <details>
 <summary>How we measured</summary>
 
-Four prompts (dashboard, landing page, refine an existing page, video product page), one sealed headless build per prompt and skill, on Claude Haiku and Claude Sonnet, scored on a strict rubric: 16 scripted checks (contrast in every state, touch targets, focus rings, overflow at 320, 390 and 1440 px, heading structure, content visible without JavaScript, AI tells) and 2 judge items. The rubric is our own and the data is private, so read this as a signal, not a ranking.
+Eleven briefs (landing pages, a CRM record, data tables, stay and flight search, settings, page fixes, and a bait brief that asks for neon gradients and emoji), one sealed headless build per brief and setup. Judges rendered each page in a real browser at 1440 and 390 px, measured contrast, font size and sideways scroll with a script, and ranked the pages with a fixed rubric. The rubric is our own and the data is private, so read this as a signal, not a ranking.
 
 </details>
+
+### Same task on Haiku, Sonnet and Opus
+
+![slop-diet building the same beach music festival site on Claude Haiku, Sonnet and Opus, at desktop and phone width](../../docs/images/slop-diet/models-side-by-side.png)
+
+<sub>One brief: a site for a fictional beach music festival with a line-up by day, a timetable filter, a ticket picker with a running total, travel info and an FAQ. One build per model, no hand edits. Each column shows cost and build time. These three pages were not judged. In a separate blind test on another brief, slop-diet on Sonnet ranked first, Impeccable on Sonnet second, slop-diet on Opus third and slop-diet on Haiku fourth.</sub>
 
 ## Credits
 
