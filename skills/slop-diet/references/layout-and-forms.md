@@ -31,4 +31,3 @@ The shared interaction block is [../assets/starter.css](../assets/starter.css). 
 Give changed values a visible response, for example a total that cross-fades or ticks in about 160ms and a toggle thumb that slides in about 180ms. Entrances, scroll reveals and surface timings are in [craft-floor.md](craft-floor.md#motion-timing-by-surface).
 
 When a choice changes (date, plan, quantity, plant), every dependent value (price, count, total, preview) updates in the same interaction. Test each one by changing the choice.
-
