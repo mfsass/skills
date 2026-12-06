@@ -32,6 +32,12 @@ export function findChrome() {
     '/usr/bin/chromium-browser',
     'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
     'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
+    process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+    // Edge is Chromium and ships with Windows, so it is the usual fallback there.
+    'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
+    'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+    '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+    '/usr/bin/microsoft-edge',
   ].filter(Boolean);
   for (const path of fixed) if (existsSync(path)) return path;
   for (const dir of (process.env.PATH || '').split(delimiter)) {
@@ -136,6 +142,8 @@ async function launchChrome(chromePath, timeout) {
           return out.result.value;
         },
         wait: (ms) => new Promise((res) => setTimeout(res, ms)),
+        // Desktop-style resize of the same page (no reload, no mobile emulation): for width sweeps.
+        resize: (width, height) => cmd('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false }),
         async screenshot(path, fullPage) {
           const params = { format: 'png' };
           if (fullPage) {
@@ -180,6 +188,7 @@ function playwrightAdapter(browser) {
         goto: (url) => page.goto(url, { waitUntil: 'load' }),
         evaluate: (fn, arg) => page.evaluate(fn, arg),
         wait: (ms) => page.waitForTimeout(ms),
+        resize: (width, height) => page.setViewportSize({ width, height }),
         screenshot: (path, fullPage) => page.screenshot({ path, fullPage, animations: 'allow', caret: 'initial' }),
         close: () => page.close(),
       };
@@ -207,8 +216,8 @@ export async function openBrowser({ timeout = 30000 } = {}) {
       return { kind: 'chrome', browser, ...browser };
     } catch (error) { throw new Error(`browser found at ${chromePath} but it did not start (${error.message})`); }
   }
-  return { kind: null, reason: 'Playwright and Google Chrome were not found' };
+  return { kind: null, reason: 'Playwright, Google Chrome and Microsoft Edge were not found' };
 }
 
 export const noBrowserNotice = (tool, reason) =>
-  `NOTICE: ${tool} did not run because no browser is available (${reason}). Install Playwright or Google Chrome, or check the page by eye in a screenshot.`;
+  `NOTICE: ${tool} did not run because no browser is available (${reason}). Install Playwright, Google Chrome or Microsoft Edge (or set CHROME_PATH), or check the page by eye in a screenshot.`;

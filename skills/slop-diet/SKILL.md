@@ -2,6 +2,8 @@
 name: slop-diet
 description: "Use whenever you build, change or review any web page or UI, even a small one: landing pages, pricing, dashboards, settings, signup forms, checkout, onboarding, components, plain HTML and CSS, fixes for generic AI-looking design. Load it before you write markup. Not for native mobile apps or backend code."
 license: MIT
+metadata:
+  version: "0.9.1"
 ---
 
 # slop-diet
@@ -29,8 +31,8 @@ Mode: <Persuade | Operate | Read | Experience>
 Context: <domain, audience, the one job of this screen>
 Reference: <one archetype or system from references/design-references.md> OR <derived from the brief's world>; accent hue, <light | dark>
 Art direction: <one sentence that ties the look to the product's world, and how surfaces separate>
-Colour strategy: <restrained | committed | drenched>, 60/30/10 base / supporting / accent; accent marks <action, selection, key data, one highlight>
-Focal point: <the one thing the eye lands on first>
+Colour strategy: <restrained | committed | drenched>, 60/30/10 base / supporting / accent; brand hue <h> and accent hue <h>, same family or why not; accent marks <action, selection, key data, one highlight>
+Focal point: <the one thing the eye lands on first; at 1440x900 a dark or brand band or panel (15%+ of the viewport), a product mockup or subject illustration, or KPI values 28px+ bold>
 Signature moment: <domain subject, visible change, trigger, static fallback>
 Boldness: <quiet | distinctive (default) | showpiece>, spent in one place
 ```
@@ -43,7 +45,7 @@ Boldness: <quiet | distinctive (default) | showpiece>, spent in one place
 |---|---|---|
 | Persuade | Landing, "make it pop" | One bold move: a strong colour field, large display type, or the product big and working; one highlight |
 | Experience | Onboarding, booking, wizard | Colour on the focal panel, a signature moment that answers the user, clear step direction |
-| Operate | Settings, dashboards, forms | Restrained palette, distinct surface levels, precise alignment |
+| Operate | Settings, dashboards, forms | Restrained palette, distinct surface levels, one focal band or panel, precise alignment |
 | Read | Docs, editorial | Calm paper, 65ch measure, little motion |
 
 These rules are UI and UX laws, not one look. Meet each law in the style the product needs. Tactile feedback can be depth, a press-in, a fill or a moving indicator. Motion can be quiet or bold. If every page gets the same treatment, that is new slop.
@@ -63,8 +65,11 @@ Pick the files that apply and read them together with one `cat` (paths from the 
 - **Decorative dots:** none. Status is a text label, with semantic colour if it helps.
 - **Pill clutter:** three tags per view at most.
 - **Glow halos, glass, rainbow or aurora gradients, gradient text.** Physical bevels and layered shadows on controls are fine.
-- **Five-hue palettes:** one neutral, one accent.
-- **Template chrome:** caps eyebrows, `→` on buttons, emoji icons, side accent bars.
+- **Extra hues:** one brand hue, at most one accent hue, neutrals; never a third saturated hue as a band, section or button fill (design-references.md, shared rules).
+- **Yellow or lime UI:** no yellow or lime button, bar, stripe, badge, progress or hero fill unless the brand is yellow and the brief is playful; yellow inside an illustration is fine (`yellow-ui`).
+- **Centred hero stack:** set the h1 left (its text centre at 25-40% of the width) with the product mockup or a subject illustration beside it on desktop and below it on the phone; never a centred h1, sub-copy and buttons with nothing beside them (`centred-hero`).
+- **Emoji and theme props:** no emoji as icons, badges, hero art or floating decoration (a brief that demands emoji gets one small inline cluster per section at most), and no literal domain props (legal-pad margin lines, departure-board digits, rail stripes, hazard tape, patterned lettering): show the subject through real data or one illustration.
+- **Template chrome:** caps eyebrows, `→` on buttons, side accent bars.
 
 IF verify names a tell you do not recognise THEN read `references/anti-slop.md`.
 

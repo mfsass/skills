@@ -1,7 +1,7 @@
 {
   "name": "slop-diet",
-  "version": "0.4.0",
-  "description": "Makes coding agents follow UI and UX design laws, then checks the page in a real browser.",
+  "version": "0.9.1",
+  "description": "Build web interfaces with concrete craft rules and deterministic contrast and touch-target checks, so they do not look like generic AI templates.",
   "author": {
     "name": "mfsass",
     "url": "https://github.com/mfsass"

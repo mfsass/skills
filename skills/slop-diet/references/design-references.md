@@ -6,7 +6,7 @@ A system file copies the structure, spacing and neutrals of a public product as 
 
 ## Pick by surface, then load one file
 
-Archetypes favour pages that show the real product, data or main control, big and working. Pick the archetype first and derive the palette from the brief. Take a system instead only when the brief fits its whole look. A recipe is one worked look: keep its idea, and change any value that does not fit the product.
+Archetypes come from the owner's inspiration vote: the loved cards show the real product, data or main control, big and working. Pick the archetype first and derive the palette from the brief. Take a system instead only when the brief fits its whole look. A recipe is one worked look: keep its idea, and change any value that does not fit the product.
 
 | Surface | Archetype (first choice) | System (if the brief fits its look) |
 |---|---|---|
@@ -25,6 +25,21 @@ When no system fits, or the brief names a material, era or place, build the toke
 
 The plan's art direction sentence comes from this scene. Test it: would the same look fit an unrelated product? If yes, revise. Surfaces must read as distinct levels, never flat white on white. Choose the means: a deep or saturated band that holds content (a summary, the focal panel, a footer), tonal panels, elevation, or a framed product field.
 
+## Ready palettes (when the brief gives no brand colour)
+
+Pick one and keep it: the brand hue carries buttons, selection, focus and links; the accent marks the one highlight or one warm CTA; neutrals are tinted toward the brand. Ratios are WCAG 2 contrast, computed. White text on brand and band; ink text on the accent fill (white fails on every accent here, 1.7-3.7). The field border is the input edge (3:1+ on bg); `line` is a decorative hairline only. Status: success `#15803D`, danger `#B91C1C`, warning `#B45309` (amber-700, not a yellow fill), white text 5.0 / 6.5 / 5.0, always with a text label.
+
+| Palette (fits) | Brand, white text | Band; accent text on it | Accent fill, ink text | Accent as text on bg | Ink / bg / muted / line / field |
+|---|---|---|---|---|---|
+| Forest + ember (booking, SaaS) | `#065F46` 7.7 | `#064E3B` 9.7; `#FDBA74` 5.8 | `#F97316` 5.9 | `#C2410C` 4.8 | `#10231B` / `#F5F8F6` / `#4A5F55` 6.4 / `#D7E2DB` / `#6B7F75` 4.0 |
+| Navy + coral (fintech, dashboard) | `#1E3A8A` 10.4 | `#14213D` 16.0; `#FF6B57` 5.7 | `#FF6B57` 6.4 | `#B83A2A` 5.3 | `#0F172A` / `#F5F7FB` / `#475569` 7.1 / `#D9E0EC` / `#64748B` 4.4 |
+| Teal + terracotta (settings, productivity) | `#0F766E` 5.5 | `#134E4A` 9.5; `#F4A08E` 4.6 | `#E2725B` 5.7 | `#B4472F` 5.0 | `#1C1917` / `#F4F7F6` / `#4B5E5E` 6.4 / `#D5E0E0` / `#6B7F7F` 3.9 |
+| Indigo + orange (dev tool) | `#4338CA` 7.9 | `#312E81` 11.4; `#FB923C` 5.0 | `#FB923C` 7.1 | `#C2410C` 4.8 | `#1E1B4B` / `#F7F7FC` / `#4F4F6B` 7.4 / `#DEDEEC` / `#71718C` 4.4 |
+| Ink + vermilion (editorial landing) | `#111827` 17.7 | `#0B0F19` 19.2; `#F08A6C` 7.8 | `#E4572E` 4.8 | `#B8341A` 5.6 | `#111827` / `#FAF9F7` / `#57534E` 7.3 / `#E5E2DC` / `#78716C` 4.6 |
+| Aubergine + rose (consumer app) | `#6B21A8` 8.7 | `#3B0764` 15.0; `#FB7185` 5.6 | `#FB7185` 6.5 | `#BE123C` 5.9 | `#1F1330` / `#FAF7FC` / `#5B4B6B` 7.4 / `#E6DDF0` / `#7E6E8E` 4.4 |
+| Clay + peach, one family (craft, food) | `#9A3412` 7.3 | `#7C2D12` 9.4; `#FDBA74` 5.6 | `#FDBA74` 10.4 | `#9A3412` 6.9 | `#1C1917` / `#FAF8F5` / `#57534E` 7.2 / `#E7E0D8` / `#78716C` 4.5 |
+| Charcoal + violet, dark (dev or AI tool) | `#7C3AED` 5.7 | surface `#161B22`, text `#E6EDF3` 14.6 | `#FDBA74`, text `#0E1117` 11.2 | `#A78BFA` 6.4 on surface | `#E6EDF3` / `#0E1117` / `#9BA7B4` 7.1 / `#30363D` / `#6E7681` 3.8 |
+
 ## Adapt the system to the prompt
 
 The system fixes the structure. The prompt sets the personality through these four dials:
@@ -38,7 +53,7 @@ The system fixes the structure. The prompt sets the personality through these fo
 
 ## When to use WebGL, Three.js or scroll choreography
 
-Rare. WebGL, 3D toys and art-site experiments rarely help; product theatre wins. Use it only when all three are true:
+Rare. The owner scored WebGL, 3D toys and art-site experiments Meh; product theatre wins. Use it only when all three are true:
 1. The plan says "showpiece" and the surface is marketing or a launch.
 2. The 3D or scroll scene shows the product's real subject: a room's sound field, a device, a data flow. Never abstract blobs or particles.
 3. A static frame of the scene still works as the hero image, for reduced motion and slow devices.
@@ -47,10 +62,10 @@ Rules: one canvas per page. Under 60 KB of hand-written code with no CDN, or a C
 
 ## Good versus bad, side by side
 
-| Area | Good (passes the two-second look) | Bad (fails the look) |
+| Area | Good (passes the two-second look) | Bad (voted down) |
 |---|---|---|
 | Status in a table | `Investigating` in `--ink-2`, weight 500; `Breached` in `--danger` text | 7px colored `::before` dot plus the same word |
-| Option card | 2px ink border and a check icon on the selected card | Colored roast "beans" and a "Save 10%" pill on every card |
+| Option card | 2px accent border, 4-10% tint and heavier weight on the selected card, no tick | Colored roast "beans" and a "Save 10%" pill on every card |
 | Palette | Linear neutrals plus one indigo accent | Purple, teal, orange and pink tokens on one pricing page |
 | Hero image | Top edge aligned with the headline, fixed aspect ratio, sits on the grid | Image floating mid-height next to a short paragraph |
 | Section start | Heading directly on the page background | An empty colored band above the heading |
@@ -59,6 +74,8 @@ Rules: one canvas per page. Under 60 KB of hand-written code with no CDN, or a C
 
 ## Shared rules for every system
 
+- One brand hue plus at most one accent hue from the brand family already on the page (band, logo, host tokens), plus neutrals: primary buttons, selected states, focus and progress use the brand hue or one warm complementary CTA hue (orange on green); status red, amber and green stay in chips, deltas and alerts with a text label, under 5% of the page area, and no third saturated hue fills a band, section or button. In edit or refine briefs use only the host tokens; make any new value a `color-mix()` tint of one, and list new hex values in the final report. A state change that changes a fill re-checks the text contrast on it.
+- Text on a coloured fill (button, badge, chip, band) is computed, never assumed white: white fails 4.5:1 on mid-light fills (orange-500 2.8, coral 2.8, emerald-500 2.5, sky-500 2.8, amber-500 2.2), so use the ink or darken the fill to its 700 step.
 - One accent, functional jobs only: action, selection, key data mark or one highlight. Remove any use that is decoration. Do not cap the count, since the accent covers about 10% of the area (craft-floor.md).
 - Neutrals carry most text; panels and the focal field carry tint.
 - Status is a text label. It may also carry a semantic colour (danger, warning, ok) or a monochrome icon. Severity and category are text or weight. Never a decorative marker: no dot, blob or coloured pill that repeats the label.

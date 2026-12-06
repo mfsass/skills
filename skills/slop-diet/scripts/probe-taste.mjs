@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Taste probes: design principles as browser checks that fill gaps
+// Taste probes: the owner's taste principles (docs/taste/taste-principles.md) as browser checks that fill gaps
 // verify.mjs and probe-dots.mjs leave open. Exit 0 pass, 1 fail, 2 incomplete (no browser, probe error, bad input).
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -14,11 +14,21 @@ Browser probes for taste rules no other script checks:
   transition-duration  no control takes longer than 400 ms to answer (an instant change is valid)
   segmented-transform  choosing another segment shows a clear selected state (any style; a sliding indicator is optional)
   decorative-dots      glyph dots (U+25CF and kin, circle emoji, coloured bullets), ring dots, gradient dots (filled dots: probe-dots.mjs)
-  responsive-reflow    390 px re-flows against 1440 px (columns, order, visibility), not just a scaled copy
+  responsive-reflow    390 px re-flows against 1440 px (columns, order, visibility), not just a scaled copy; the top nav is one row, no link cut
   select-chevron       a native select has appearance:none and a chevron 8 px or more from the right edge
-  layout-stable        clicking a tab, toggle or select moves no sibling by more than 1.5 px
+  layout-stable        clicking a tab, toggle or select moves no sibling by more than 1.5 px, changes no control's size by more than 2 px,
+                       and members of one choice row share one height (within 2 px)
   worst-case-text      every control option preserves sibling boxes within 1px, and prices stay on one line
   accent-bar           no left or right border bar, inset-shadow bar or ::before bar of 2 px or more
+  choice-marks         option cards and choice chips hold no radio, checkbox or tick mark, no empty slot for one, centred chip labels
+  field-button-align   a button beside a field shares its top, bottom or centre within 3 px
+  temp-ui              no element with the hidden attribute shows; no save bar (Save with Discard) disabled or pinned at rest
+  centred-hero         the first-viewport h1 (40px+) is not a centred stack with no visual beside it
+  yellow-ui            no yellow or lime fill (hue 39-100) of 500 px2+ on buttons, bars, badges, bands; status chips exempt;
+                       WARN (not FAIL) when the logo is yellow, or yellow marks only the main CTA (one button, one CTA panel)
+  small-text           on a form page, at most 20% of text characters below 14px (12px+ meta text in tables and lists exempt)
+  width-sweep          one page resized to 320, 390, 600, 834, 1024, 1180, 1440: no sideways scroll, no nav links wrapping onto 2+ rows,
+                       no buttons of unequal height in one row or short label on 2 lines, no text cut by overflow: hidden; first failing width
 worst-case-text checks at most 12 controls per viewport. Each viewport has a 6000 ms deadline.
 Timeouts and control limits report WARN (incomplete). These warnings do not change the exit code.
 Output: one summary line, then one line per probe, then one detail line per finding.

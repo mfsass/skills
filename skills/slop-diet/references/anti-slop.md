@@ -30,7 +30,7 @@ A dot adds colour without meaning; the label already says the status. When the b
 | `SLOP-GRADIENT-TEXT` | `background-clip: text` headline. | Solid ink. |
 | `SLOP-BUZZWORDS`, `SLOP-X-NOT-Y-COPY`, `SLOP-VANITY-STATS` | "Supercharge your", "Built for X, not Y", "+420%". | The concrete verb and a sourced number, or no number. |
 
-`slop-lint.mjs` checks the IDs it can match in code, including `SLOP-CREAM-CLAY`. A palette derived from the brief's own world is not the tell; the tell is the same cream, serif and clay with no reason in the brief. `SLOP-STATUS-DOT` follows the same override rule. `SLOP-EMPTY-BAND`, `SLOP-HALF-CHART` and `SLOP-EYEBROW-CHROME` are visual checks. Look for them in the screenshot.
+`slop-lint.mjs` checks the IDs it can match in code, including `SLOP-CREAM-CLAY`. A palette derived from the brief's own world is not the tell; the tell is the same cream, serif and clay with no reason in the brief. `SLOP-STATUS-DOT` follows the same override rule. `SLOP-EMPTY-BAND`, `SLOP-HALF-CHART` and `SLOP-EYEBROW-CHROME` are judge checks. Look for them in the screenshot.
 
 To override a reflex flag, add one line to `craft-overrides.json`:
 
@@ -38,7 +38,7 @@ To override a reflex flag, add one line to `craft-overrides.json`:
 { "SLOP-PILL-CLUTTER": "Tag filter bar is the core interaction of this screen." }
 ```
 
-Good and bad pairs: [Good versus bad](design-references.md#good-versus-bad-side-by-side).
+Voted-down and voted-up pairs: [Good versus bad](design-references.md#good-versus-bad-side-by-side).
 
 ## The signature moment (prevents "Generic / Boring")
 

@@ -43,7 +43,11 @@ Checks:
   reveal    text at rest with JS off and under reduced motion matches the page after scrolling through
   console   JS exceptions, console errors and failed requests on load (favicon ignored)
   structure one h1, no skipped heading levels, heading sizes ordered and above body size, a main landmark, 7 nav links or fewer
-  taste     hover and press (tabs: hover and selected), slow transitions (over 400 ms), segmented selected state, glyph dots, 390 px re-flow, select chevron, layout shift, accent bar
+  taste     hover and press (tabs: hover and selected), slow transitions (over 400 ms), segmented selected state, glyph dots, 390 px re-flow and phone nav, select chevron,
+            layout shift and equal chip heights, accent bar, tick marks in choice cards, field-button alignment, temporary UI at rest,
+            centred hero stack, yellow or lime UI fills (WARN when the logo is yellow or yellow marks only the main CTA), small-text share on form pages,
+            width sweep (one page resized to 320, 390, 600, 834, 1024, 1180, 1440: sideways scroll, nav links on 2+ rows,
+            buttons of unequal height in a row or a short label on 2 lines, text cut by overflow: hidden; names the first failing width)
             (probe-taste.mjs; a probe id in craft-overrides.json skips it)
   main-press  press strength of the page's main action: PASS with measured values, or FAIL (weak press, colour only; no press),
             or NA when no main action is found. Advisory: it does not change the exit code.
@@ -132,11 +136,18 @@ const TASTE_FIX = {
   'transition-duration': 'shorten the transition on that control to 400 ms or less (an instant change is fine; about 120-200 ms is typical)',
   'segmented-transform': 'make the chosen segment look selected: fill, border, weight, underline or tint, or a sliding indicator moved with transform',
   'decorative-dots': 'remove the dot; say the status with a text label (semantic colour optional)',
-  'responsive-reflow': 'rebuild at 390: stack columns, shorter labels on one line, 16px side gutter, keep body text 16px',
+  'responsive-reflow': 'rebuild at 390: stack columns, shorter labels on one line, 16px side gutter, keep body text 16px; a top nav that takes 2+ rows becomes a menu button (aria-expanded)',
   'select-chevron': 'appearance: none; padding-right: 40px; a chevron background-image at right 14px center',
-  'layout-stable': 'reserve borders and font-weight in the rest state (border: 2px solid transparent; same weight), change only colour, shadow or transform',
+  'layout-stable': 'reserve borders and font-weight in the rest state (border: 2px solid transparent; same weight), change only colour, shadow or transform; give every member of a choice row one height',
   'accent-bar': 'remove the side border bar; mark the item with a tint, an icon or a text label',
   'worst-case-text': 'give the box a fixed min-width that fits the longest option, tabular-nums, and white-space: nowrap on a price with its period',
+  'choice-marks': 'remove the radio, checkbox or tick and its slot; show selection with a 2px accent border, a 4-10% tint and a heavier weight; keep the input visually hidden',
+  'field-button-align': 'put label and hint above the row and the error below it; align the row with align-items: end and drop the guessed margin-top',
+  'temp-ui': 'show the save bar only while something changed (hidden on a clean page); keep [hidden] { display: none !important }',
+  'centred-hero': 'set the h1, sub-copy and buttons left (text-align: start) and put the product mockup or a subject illustration beside them on desktop, below them on the phone',
+  'yellow-ui': 'move that fill to the brand hue (or its tint); keep yellow for illustration only, or log TASTE-YELLOW-UI in craft-overrides.json when yellow is the brand and the brief is playful',
+  'width-sweep': 'adapt by content, not device: .cluster, .grid-fit, .with-sidebar or .switcher from the starter, or a container query; re-check that width',
+  'small-text': 'on this form page set body and labels to 15-16px and helpers to 14px+, so at most 20% of the text is below 14px; keep 12-13px only for meta text in lists and tables',
 };
 const CRAFT_FIX = {
   'picker-flow': 'make the picker open a popup or change its value on click, with no console error',
@@ -156,7 +167,7 @@ function tasteOut(taste) {
     if (r.findings.length > 4) lines.push(`FAIL taste    [${n}] and ${r.findings.length - 4} more of the same`);
   }
   for (const [n, r] of err) lines.push(`ERROR taste   [${n}] ${r.findings[0] || 'did not complete'}`);
-  for (const [n, r] of warn) lines.push(`WARN taste    [${n}] incomplete: ${r.findings[0] || ''}`);
+  for (const [n, r] of warn) lines.push(r.soft ? `WARN taste    [${n}] ${r.findings[0] || ''}` : `WARN taste    [${n}] incomplete: ${r.findings[0] || ''}`);
   return { lines, passes, failed: bad.length > 0, error: err.length > 0 };
 }
 function craftOut(craft) {

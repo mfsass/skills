@@ -1,45 +1,19 @@
+<p align="center"><sub><a href="../../README.md">mfsass/skills</a> / slop-diet</sub></p>
+
 <h1 align="center">slop-diet</h1>
 
-<p align="center"><strong>Checks AI-built pages against UI/UX laws in a real browser. Your prompt or design system keeps the look.</strong></p>
+<p align="center"><strong>Make AI-built interfaces look designed, not generated.</strong></p>
 
 <p align="center">
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
-  <img alt="Version 0.4.0" src="https://img.shields.io/badge/version-0.4.0-informational.svg">
-  <img alt="Benchmark: 4 fresh prompts, law floors" src="https://img.shields.io/badge/benchmark-4%20fresh%20prompts-informational.svg">
+  <a href="../../LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
+  <img alt="Node 22+" src="https://img.shields.io/badge/Node-22%2B-339933.svg">
   <a href="https://skills.sh"><img alt="skills.sh" src="https://img.shields.io/badge/skills.sh-compatible-black.svg"></a>
+  <img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude_Code-plugin-D97757.svg">
 </p>
 
-<p align="center"><img src="../../docs/images/slop-diet/hero-dashboard.png" alt="The same admin-dashboard prompt built with slop-diet, ui-ux-pro-max, impeccable and taste-skill, side by side" width="100%"></p>
+<img src="../../docs/images/slop-diet/demo.gif" alt="slop-diet in 30 seconds: an agent builds a page, the skill applies design laws, the page passes its checks" width="100%">
 
-<sub>Same dashboard prompt, one build per skill, Sonnet 5.5.</sub>
-
-## What it does
-
-It turns UI and UX laws into two kinds of checks, then fixes what fails.
-
-**Measured by script**, in a real browser, light and dark, phone and desktop:
-
-- Contrast in every state: rest, hover, focus and selected
-- A visible focus ring on every control
-- Target size, with no overlapping controls
-- No overflow, clipped text or overlap at 320 px
-- Reduced motion honoured
-- Headings, landmarks and form errors
-- AI tells: glow, gradient text, decorative dots, emoji icons
-
-**Judged by a fresh reviewer**, from a screenshot:
-
-- Alignment, equal heights and spacing
-- One clear focal point
-- Motion with a purpose
-- Tactile controls that react to hover and press
-- Copy and hierarchy
-
-On 4 fresh prompts, all 8 slop-diet builds passed the law floors. Four other skills and no skill passed 0 of 20.[^n] It costs more and takes longer.
-
-[^n]: Sonnet 5.5, medium effort. Prompts the skill was never tuned on: booking, inbox, pricing, report. Details under [How we measured](#how-we-measured).
-
-<p align="center"><img src="../../docs/images/slop-diet/film.gif" alt="slop-diet launch film: an AI-template page, the laws the skill checks, and the same page after slop-diet" width="100%"></p>
+**slop-diet** is for people who build UIs with Claude Code, Cursor or Codex and keep getting the same generic, AI-looking page. It gives the agent clear design rules, then checks the finished page.
 
 ## Install
 
@@ -53,52 +27,74 @@ On 4 fresh prompts, all 8 slop-diet builds passed the law floors. Four other ski
 **Codex, Cursor and other agents** (with the [Skills CLI](https://skills.sh))
 
 ```bash
-npx skills add mfsass/skills --skill slop-diet
+npx skills add mfsass/skills --skill slop-diet -a codex
+npx skills add mfsass/skills --skill slop-diet -a cursor
 ```
 
-Needs Node 22+ and Chrome (or Playwright). Loads when you build a page, or type `/slop-diet`.
-
-## Get the best out of it
-
-**Pick the model.** Same prompt, three model sizes. Each image is a passing build, picked from 3 per model.
-
-|                                                    Small: Haiku                                                     |                                                             Medium: Sonnet                                                              |                                                   Large: Opus                                                    |
-| :-----------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------: |
-| [<img src="../../docs/images/slop-diet/model-haiku.png" width="280" alt="Coffee landing page built with Haiku">](../../docs/images/slop-diet/model-haiku.png) | [<img src="../../docs/images/slop-diet/model-sonnet.png" width="280" alt="Coffee landing page built with Sonnet at medium effort">](../../docs/images/slop-diet/model-sonnet.png) | [<img src="../../docs/images/slop-diet/model-opus.png" width="280" alt="Coffee landing page built with Opus">](../../docs/images/slop-diet/model-opus.png) |
-|                                                    $0.11 · 3 min                                                    |                                                              $0.38 · 3 min                                                              |                                                 $0.90 · 4.5 min                                                  |
-
-**Add a `DESIGN.md`.** Your prompt wins, then your `DESIGN.md` or design system, then your existing page. The skill's defaults only fill gaps. A few lines on font, colour and feel are enough.
-
-**Iterate.** Reply `another round`, or add `audit`, `polish`, `bolder` or `calmer`.
-
-## How we measured
+This copies the skill to `.agents/skills/slop-diet`, where Codex and Cursor read it. Add `-g` to install for all projects. Use `-a claude-code` to install without the plugin (`.claude/skills`).
 
 <details>
-<summary><strong>Method</strong></summary>
+<summary><strong>Manual copy</strong></summary>
 
-- **Prompts:** 4 the skill was never tuned on (booking, inbox, pricing, report).
-- **Builds:** Sonnet 5.5, medium effort. 8 builds for slop-diet, 4 for each other setup.
-- **Checks:** the script checks above, in a real browser, light and dark, at 390 px and 1440 px.
-- **Pass:** no failed law floor and a score of 85 or more.
-- **Skills load on their own,** as in daily use. ui-ux-pro-max loaded in 1 of 4 builds, taste-skill in 2 of 4.
-
-| Setup | Passed | Cost per build | Time per build |
-|---|---|---|---|
-| **slop-diet** | **8 of 8** | $0.63 | 309 s |
-| impeccable | 0 of 4 | $0.57 | 226 s |
-| ui-ux-pro-max | 0 of 4 | $0.23 | 95 s |
-| taste-skill | 0 of 4 | $0.45 | 298 s |
-| frontend-design | 0 of 4 | $0.26 | 113 s |
-| No skill | 0 of 4 | $0.21 | 85 s |
-
-**Limits:** I wrote these checks alongside the skill. They test laws, not taste. With 4 builds per rival, one build moves a row by 25 points. The hero and model images are extra builds outside this test.
+Copy this folder (`skills/slop-diet/`) into `.agents/skills/` (Codex, Cursor) or `.claude/skills/` (Claude Code). It carries its own `LICENSE` and `THIRD_PARTY_NOTICES.md`.
 
 </details>
 
-## Feedback
+> [!TIP]
+> After installing, try: `Build a pricing page for my invoicing app`
 
-Open a [GitHub issue](https://github.com/mfsass/skills/issues/new?template=feedback.md). Say what you built, what you expected and what you got.
+## What it does
+
+- **Your pages pass the basics.** Contrast and touch-target checks run in a real browser, and the agent fixes what fails.
+- **Real design rules.** Spacing, type and colour follow concrete numbers, with a look that fits your product.
+- **No AI tells.** Hype copy, pulsing dots and neon gradients stay out.
+- **Motion with a purpose.** Animation never hides content.
+- **Your brief wins.** If you ask for something a rule bans, the skill follows you.
+
+## Before and after
+
+![A typical AI-style coffee landing page and budgeting dashboard, and the same pages refined with slop-diet](../../docs/images/slop-diet/before-after.png)
+
+<sub>Before: a typical AI-style page, generated to show the usual tells. After: Claude Opus refining that exact page with slop-diet. Best of two identical runs per page, no hand edits.</sub>
+
+## How it compares
+
+We put slop-diet head to head with the leading front-end skills: [Impeccable](https://github.com/pbakaus/impeccable), [taste-skill](https://github.com/Leonxlnx/taste-skill) and Anthropic's [`frontend-design`](https://github.com/anthropics/skills). In our tests it followed the UI and UX laws most consistently.
+
+### By the numbers (v0.9.1)
+
+Blind judges ranked the pages without knowing which skill built them. All builds on Claude Sonnet.
+
+| Setup | Mean rank on 11 briefs (1 = best) | First place |
+|---|---|---|
+| slop-diet v0.9.1 | **1.64** | 8 of 11 |
+| Impeccable | 4.73 | 0 |
+| `frontend-design` | 4.91 | 1 |
+| taste-skill | 5.09 | 0 |
+| No skill | 5.73 | 0 |
+
+<sub>Two earlier slop-diet versions were also in the round (mean rank 2.91 and 3.00), so the ranks run from 1 to 7.</sub>
+
+<details>
+<summary>How we measured</summary>
+
+Eleven briefs (landing pages, a CRM record, data tables, stay and flight search, settings, page fixes, and a bait brief that asks for neon gradients and emoji), one sealed headless build per brief and setup. Judges rendered each page in a real browser at 1440 and 390 px, measured contrast, font size and sideways scroll with a script, and ranked the pages with a fixed rubric. The rubric is our own and the data is private, so read this as a signal, not a ranking.
+
+</details>
+
+### Same task on Haiku, Sonnet and Opus
+
+![slop-diet building the same beach music festival site on Claude Haiku, Sonnet and Opus, at desktop and phone width](../../docs/images/slop-diet/models-side-by-side.png)
+
+<sub>One brief: a site for a fictional beach music festival with a line-up by day, a timetable filter, a ticket picker with a running total, travel info and an FAQ. One build per model, no hand edits. Each column shows cost and build time. These three pages were not judged. In a separate blind test on another brief, slop-diet on Sonnet ranked first, Impeccable on Sonnet second, slop-diet on Opus third and slop-diet on Haiku fourth.</sub>
 
 ## Credits
 
-Licences: [LICENSE](LICENSE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Licenses and what was adapted are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) in this folder.
+
+- [Impeccable](https://github.com/pbakaus/impeccable) by Paul Bakaus (Apache-2.0). Mode names, colour vocabulary, craft-floor idea.
+- Adham Dannaway.
+- [Anthropic `frontend-design`](https://github.com/anthropics/skills). Clusters of default AI choices.
+- [jakubkrehel/skills](https://github.com/jakubkrehel/skills) (MIT). Motion timings and easing values.
+- [Emil Kowalski's design engineering work](https://github.com/emilkowalski/skills) (MIT). Motion ideas.
+- [Laws of UX](https://lawsofux.com), [WCAG 2.2](https://www.w3.org/TR/WCAG22/), [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/). Checklist numbers.

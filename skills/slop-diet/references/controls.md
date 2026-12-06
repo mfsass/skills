@@ -1,11 +1,11 @@
 # Controls that fit the data
 
-Pick the control from the shape of the data, not from habit. When the plan's signature moment uses a control, make that control clearly not a default. Keep standard form controls familiar. Every control here is keyboard reachable, 44px tall on touch, and keeps its height when selected.
+Pick the control from the shape of the data, not from habit. When the plan's signature moment uses a control, make that control clearly not a default. Keep standard form controls familiar. Every control here is keyboard reachable and 44px tall on touch. All members of one chip, segment or card row share one height, and no member changes size by more than 2px when selected (`layout-stable` measures both).
 
 | Data | First choice | Why | Fallback |
 |---|---|---|---|
 | 2-5 exclusive options | Segmented control or chip row (`role="radiogroup"`) | All options visible, one tap | Radios |
-| 2-12 multi-select (days, interests, tags) | Toggle chips in a wrapping grid; selected differs by more than colour (a fill, a check or a border) | Scannable, tactile | Checkboxes |
+| 2-12 multi-select (days, interests, tags) | Toggle chips in a wrapping grid; selected shown as in "Selected" below, no check mark | Scannable, tactile | Checkboxes |
 | Small quantity 1-20 | Stepper with large -/+ buttons and the number in display type, or a chip row 1-8 plus "More" | Visible limits, no typing | Number input with min and max |
 | Grouped quantities | Popover with one stepper per row, a running total, rule text beside a disabled button | Rules stay visible | Separate selects |
 | Date choice in the next weeks (on a phone brief, always a custom picker, never the native input) | Horizontal date strip (day name, date, availability under it), scroll-snap on touch | One tap, shows availability | Inline month calendar |
@@ -26,7 +26,8 @@ Pick the control from the shape of the data, not from habit. When the plan's sig
 Tactile means every control answers the hand at once. It does not mean 3D. The laws are fixed; the style is yours.
 
 - Press: a visible change within about 100ms, no overshoot, disabled controls never move. Choose the style for the product: a press-in (`scale(.96-.98)`), 1-4px travel with a shadow drop, a darker fill, or an inset. One press style per control kind, used the same way across the page (a switch thumb squash next to a button press is fine). Timings: [craft-floor.md](craft-floor.md#motion-timing-by-surface).
-- Selected: differs by more than colour alone, for example a border plus a check, a solid fill, or a tint plus a weight change. Reserve the border width when unselected (transparent) so nothing shifts.
+- Selected: a 2px accent border, a 4-10% accent tint and a heavier weight, all on the same box. Reserve the border width (transparent) and the bold label width (a min-width or a hidden bold copy) when unselected, so nothing shifts. Option cards and choice chips show no radio, checkbox or tick mark and reserve no empty slot for one: hide the native input visually (keep it for semantics) and draw the focus ring on the card (`label:has(input:focus-visible)`). Label insets stay equal left and right within 8px. A tick belongs only in a dropdown listbox row. `choice-marks` checks this.
+- Selects: every select is a custom listbox or a styled select (`appearance: none`, a chevron 8px+ from the right edge that turns when open, padding-right 32px+, and the same height, radius, border and font (`font: inherit`) as the input beside it). At 390 the closed box fits the longest option or ends it with an ellipsis inside the box.
 - Changed values (totals, counts) update visibly: a cross-fade, a tick, a short count or a brief highlight, about 150-200ms.
 - Errors show the fix text beside the field. An attention cue is optional (one short shake, a colour flash, an icon) and is off under reduced motion.
 - Delete and remove controls stay neutral at rest and turn red on hover and focus (hue 345-15). A delete or discard that loses data opens a dialog with a red confirm button that names the action ("Delete 3 incidents"). Cancel is neutral and holds focus.

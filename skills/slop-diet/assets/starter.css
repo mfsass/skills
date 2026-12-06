@@ -7,6 +7,10 @@
   --target: 44px;                 /* every control, every width: 390 AND 1440 */
   --focus: #1a4fd6;               /* ink or a dark accent step with 3:1 on EVERY surface it sits on; on a dark band set it light */
   --ease-out: cubic-bezier(.2, .8, .2, 1);
+  /* Fluid tokens, 360 -> 1240px viewport, max <= 2x min so 200% zoom still grows text. Type 16 -> 18px base, ratio 1.2 -> 1.25. */
+  --step--1: clamp(.875rem, .849rem + .114vw, .938rem); --step-0: clamp(1rem, .949rem + .227vw, 1.125rem); --step-1: clamp(1.2rem, 1.116rem + .375vw, 1.406rem);
+  --step-2: clamp(1.44rem, 1.31rem + .578vw, 1.758rem); --step-3: clamp(1.728rem, 1.536rem + .853vw, 2.198rem); --step-4: clamp(2.074rem, 1.798rem + 1.224vw, 2.747rem); --step-5: clamp(2.488rem, 2.102rem + 1.718vw, 3.433rem);
+  --gap: clamp(1rem, .795rem + .909vw, 1.5rem); --gutter: clamp(1rem, .591rem + 1.818vw, 2rem); --section: clamp(3rem, 1.773rem + 5.455vw, 6rem);  /* 16-24, 16-32, 48-96px */
 }
 /* 1. Targets: 44x44 at every width, also at 1440 and in dense tables (make rows tighter, never the button). */
 :where(button, [role=button], [role=tab], [role=radio], [role=switch], [role=checkbox], summary, select,
@@ -27,7 +31,15 @@
    A sticky or fixed action bar must not cover controls at rest: keep it in normal flow, or reserve its height below the content. */
 :where(.field-row) { display: flex; gap: var(--space-2); align-items: stretch; }
 :where(.field-row > input) { flex: 1; min-width: 0; }
-:where(.actions, .toolbar, .btn-row) { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+:where(.cluster, .actions, .toolbar, .btn-row) { display: flex; flex-wrap: wrap; gap: var(--space-2); }   /* wraps by whole items; buttons stretch to one height */
+:where(button, input, select, textarea) { font: inherit; }
+
+/* Fluid layout: adapt by content, not device width. A grid auto-fits; two panes stack when the main one would drop under 50%. */
+:where(.grid-fit) { display: grid; gap: var(--gap); grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min, 16rem)), 1fr)); }
+:where(.switcher, .with-sidebar) { display: flex; flex-wrap: wrap; gap: var(--gap); }
+:where(.switcher > *) { flex: 1 1 calc((var(--switch-at, 40rem) - 100%) * 999); }   /* one row above --switch-at, a stack below */
+:where(.with-sidebar > :first-child) { flex: 1 1 var(--side, 16rem); }              /* first child is the sidebar */
+:where(.with-sidebar > :last-child) { flex: 999 1 0; min-width: 50%; }
 
 /* 2. Focus: a visible ring on the control itself, 2px, 3:1 against the surface beside it.
    A switch is <input type=checkbox role=switch> with appearance: none, drawn on the input,
@@ -48,6 +60,7 @@
 :where(button, [role=button], a.btn, .chip, [role=tab], [role=radio]) {
   transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease, transform 120ms var(--ease-out);
 }
+[hidden] { display: none !important; }                             /* a component display rule never un-hides temporary UI */
 :where(h1, h2, h3) { text-wrap: balance; } :where(p) { text-wrap: pretty; max-width: 65ch; }
 :where(.num, td, output) { font-variant-numeric: tabular-nums; }
 

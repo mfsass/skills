@@ -1,12 +1,13 @@
 import { runCraftProbes } from './craft-probes.mjs';
-// Taste probes: browser checks that turn design principles into pass/fail.
-// Each probe fills a gap that verify.mjs, probe-dots.mjs and slop-lint do not cover.
+// Taste probes: browser checks that turn the owner's taste principles (docs/taste/taste-principles.md) into pass/fail.
+// Each probe fills a gap that verify.mjs, probe-dots.mjs and slop-lint do not cover (see docs/taste/taste-coverage.md).
 // Pages come from browser.mjs (Playwright or headless Chrome). Mouse input goes through CDP Input.dispatchMouseEvent,
 // so the same code runs on both adapters. In-page functions must stay self-contained: they share window.__taste.
 
 export const PROBES = [
   'hover-press', 'transition-duration', 'segmented-transform', 'decorative-dots',
   'responsive-reflow', 'select-chevron', 'layout-stable', 'accent-bar', 'worst-case-text',
+  'choice-marks', 'field-button-align', 'temp-ui', 'centred-hero', 'yellow-ui', 'small-text', 'width-sweep',
 ];
 
 export const OVERRIDE_IDS = {
@@ -19,6 +20,13 @@ export const OVERRIDE_IDS = {
   'layout-stable': 'TASTE-LAYOUT-SHIFT',
   'accent-bar': 'TASTE-ACCENT-BAR',
   'worst-case-text': 'TASTE-WORST-CASE-TEXT',
+  'choice-marks': 'TASTE-CHOICE-MARKS',
+  'field-button-align': 'TASTE-FIELD-BUTTON-ALIGN',
+  'temp-ui': 'TASTE-TEMP-UI',
+  'centred-hero': 'TASTE-CENTRED-HERO',
+  'yellow-ui': 'TASTE-YELLOW-UI',
+  'small-text': 'TASTE-SMALL-TEXT',
+  'width-sweep': 'TASTE-WIDTH-SWEEP',
 };
 
 // ---- in-page toolkit ---------------------------------------------------------------------
@@ -98,7 +106,7 @@ function install() {
 function listHoverTargets() {
   const T = window.__taste;
   const buttons = T.pick(T.CONTROL).filter((el) => !T.disabled(el));
-  // A logo or brand link is exempt: it rarely changes at :hover, and the link rule is about text links.
+  // A logo or brand link is exempt: it rarely changes at :hover, and the owner's link rule is about text links.
   const links = T.pick('a[href]').filter((el) => !T.disabled(el) && !buttons.includes(el) && !el.closest(T.CONTROL) && !el.matches('[class*=logo i], [class*=brand i], [aria-label*=home i]'));
   const all = [...buttons, ...links];
   T.tag(all);
@@ -181,7 +189,7 @@ async function hoverPress(page) {
 }
 
 // ---- main-press -------------------------------------------------------------------------
-// Press feedback on the page's ONE main action (the rule: tabs, filters, segmented switches and icon buttons need only
+// Press feedback on the page's ONE main action (the owner's rule: tabs, filters, segmented switches and icon buttons need only
 // hover or selected state). Any VISIBLE press style passes: the box moves 1 px or more, OR scales to 0.98 or less, OR box-shadow
 // changes, OR the fill, border or text colour changes by a clear amount (channel difference sum of 30 or more, about 4% lightness),
 // OR the border width, gradient or opacity (0.08 or more) changes. FAIL only when nothing visible changes, or the only change is
@@ -524,6 +532,29 @@ function collectLayout() {
     const top0 = kids[0].getBoundingClientRect().top;
     if (kids.some((k) => Math.abs(k.getBoundingClientRect().top - top0) > 6)) wraps.push(`${T.label(el)}: the row of ${kids.length} controls breaks onto a second line`);
   }
+  // Phone nav: the top-level nav (nav, aside, header, role=navigation on the first screen) is one row. 3+ links on
+  // 2+ rows, or a link cut at the screen edge outside a scrolling rail, fails. A closed menu (display none, off-canvas) is skipped.
+  const navs = [];
+  for (const el of document.querySelectorAll('nav, aside, header, [role=navigation]')) {
+    if (!T.visible(el) || el.closest('footer, dialog, [role=dialog]') || (el.parentElement && el.parentElement.closest('nav, aside, header, [role=navigation]'))) continue;
+    if (el.getBoundingClientRect().top + scrollY > window.innerHeight) continue;
+    // An aside or header counts as nav only when its text is mostly link text (not a details panel with mailto links).
+    const linkText = [...el.querySelectorAll('a[href]')].reduce((n, a) => n + (a.innerText || '').trim().length, 0);
+    if (!el.matches('nav, [role=navigation]') && !el.querySelector('nav, [role=navigation]') && linkText < (el.innerText || '').trim().length * 0.6) continue;
+    const links = [...el.querySelectorAll('a[href], [role=tab]')].filter((a) => {
+      if (!T.visible(a) || !(a.innerText || '').trim()) return false;
+      const r = a.getBoundingClientRect();
+      return r.right > 0 && r.left < vw;
+    });
+    if (links.length < 3) continue;
+    const rail = links.some((a) => { for (let n = a.parentElement; n && n !== el.parentElement; n = n.parentElement) if (/auto|scroll/.test(getComputedStyle(n).overflowX)) return true; return false; });
+    const mids = links.map((a) => { const r = a.getBoundingClientRect(); return r.top + r.height / 2; }).sort((a, b) => a - b);
+    let navRows = 1;
+    for (let k = 1; k < mids.length; k++) if (mids[k] - mids[k - 1] > 12) navRows++;
+    if (navRows >= 2) navs.push(`${T.label(el)}: ${links.length} nav links sit on ${navRows} rows`);
+    const cut = rail ? [] : links.filter((a) => { const r = a.getBoundingClientRect(); return r.left < -1 || r.right > vw + 1; });
+    if (cut.length) navs.push(`${T.label(el)}: nav link ${T.label(cut[0])} is cut at the screen edge`);
+  }
   const seenEdge = new Set();
   for (const el of all) {
     if (el instanceof SVGElement || !T.visible(el) || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 1)) continue;
@@ -533,7 +564,7 @@ function collectLayout() {
     }
   }
   const body = getComputedStyle(document.body);
-  return { rows, text, sizes, wraps, edges, viewport: window.innerWidth, zoom: body.zoom, bodyTransform: body.transform };
+  return { rows, text, sizes, wraps, edges, navs, viewport: window.innerWidth, zoom: body.zoom, bodyTransform: body.transform };
 }
 
 async function reflow(session, url) {
@@ -565,6 +596,7 @@ async function reflow(session, url) {
   if (ratio && ratio < 0.65) out.bad.push(`text is ${Math.round(ratio * 100)}% of desktop size at 390 (median), the layout is scaled, not rebuilt`);
   if ((m.zoom && m.zoom !== '1') || (m.bodyTransform && m.bodyTransform !== 'none')) out.bad.push('page body is scaled with zoom or transform at 390');
   if (multi >= 1 && signals === 0) out.bad.push(`${multi} multi-column layout(s) at 1440 keep the same columns, order and visibility at 390 (no re-flow)`);
+  for (const n of m.navs) out.bad.push(`390 px: ${n} (one row of 64 px or less; with 4+ links or no room, a menu button with aria-expanded)`);
   for (const w of m.wraps.slice(0, 4)) out.bad.push(`390 px: ${w} (shorten the label or let the row scroll)`);
   if (m.wraps.length > 4) out.bad.push(`390 px: ${m.wraps.length - 4} more labels wrap or truncate`);
   for (const e of m.edges.slice(0, 3)) out.bad.push(`390 px: ${e} (needs a side gutter of 16 px)`);
@@ -686,11 +718,47 @@ function groupRects({ i, fresh }) {
   return { vis, rects: g.els.map((n) => { const r = n.getBoundingClientRect(); return [r.left + scrollX, r.top + scrollY, r.width, r.height, T.label(n)]; }) };
 }
 
+// Members of one choice group on one row (chips, segments, pressed buttons) share one height, within 2 px.
+function groupHeights() {
+  const T = window.__taste;
+  const bad = [], groups = new Map();
+  for (const el of T.pick('[role=tab], [role=radio], [aria-pressed], input[type=radio], input[type=checkbox]')) {
+    const m = el.tagName === 'INPUT' ? (el.labels && el.labels[0]) || el.closest('label') || el : el;
+    if (m.closest('table, [role=grid]') || !m.parentElement) continue;
+    if (!groups.has(m.parentElement)) groups.set(m.parentElement, new Set());
+    groups.get(m.parentElement).add(m);
+  }
+  for (const [, set] of groups) {
+    const ms = [...set].map((m) => [m, m.getBoundingClientRect()]).filter(([, r]) => r.height <= 64);
+    if (ms.length < 2) continue;
+    const top = ms[0][1].top, row = ms.filter(([, r]) => Math.abs(r.top - top) < 6);
+    const hs = row.map(([, r]) => r.height);
+    if (row.length >= 2 && Math.max(...hs) - Math.min(...hs) > 2) bad.push(`${T.label(row[0][0].parentElement)}: members of one choice row differ in height (${Math.round(Math.min(...hs))} to ${Math.round(Math.max(...hs))} px)`);
+  }
+  // The same chip kind (tag and first class) keeps one height across groups, within 4 px.
+  const kinds = new Map();
+  for (const [, set] of groups) for (const m of set) {
+    const h = m.getBoundingClientRect().height, cls = typeof m.className === 'string' ? m.className.trim().split(/\s+/)[0] : '';
+    if (!cls || h > 64) continue;
+    const k = `${m.tagName}.${cls}`;
+    if (!kinds.has(k)) kinds.set(k, []);
+    kinds.get(k).push([m, h]);
+  }
+  for (const [k, list] of kinds) {
+    const hs = list.map((x) => x[1]);
+    if (new Set(list.map((x) => x[0].parentElement)).size >= 2 && Math.max(...hs) - Math.min(...hs) > 4) bad.push(`${k.toLowerCase()}: chips of one kind differ in height across groups (${Math.round(Math.min(...hs))} to ${Math.round(Math.max(...hs))} px)`);
+  }
+  return bad;
+}
+
+const ownSize = (i) => { const el = window.__taste.get(i); if (!el) return null; const r = el.getBoundingClientRect(); return [r.width, r.height]; };
+
 async function layoutStable(page) {
   await page.evaluate(install);
+  const uneven = await page.evaluate(groupHeights);
   const targets = await page.evaluate(listTogglers);
   await page.evaluate(() => { const s = document.createElement('style'); s.textContent = '*,*::before,*::after{caret-color:transparent!important;transition:none!important}'; document.head.appendChild(s); });
-  const out = { checked: 0, bad: [], info: [] };
+  const out = { checked: 0, bad: [...uneven], info: [] };
   const TOL = 1.5;
   const diff = (a, b) => {
     const hits = [];
@@ -709,6 +777,7 @@ async function layoutStable(page) {
     await mouse(page, 'mouseMoved', 1, 1);
     await page.wait(100);
     const rest = await page.evaluate(groupRects, { i: t.i, fresh: true });
+    const size0 = await page.evaluate(ownSize, t.i);
     await mouse(page, 'mouseMoved', c.x, c.y);
     await page.wait(120);
     const hover = await page.evaluate(groupRects, { i: t.i, fresh: false });
@@ -727,9 +796,160 @@ async function layoutStable(page) {
     const h1 = diff(rest, hover);
     if (h1.length) out.bad.push(`${t.label}: hover shifts layout (${h1.slice(0, 2).join('; ')})`);
     if (before !== after) { out.info.push(`${t.label}: click navigated, skipped`); continue; }
-    if (hover.vis !== clicked.vis) { out.info.push(`${t.label}: click revealed or hid content, shift test skipped`); continue; }
+    if (hover.vis !== clicked.vis) {
+      const size1 = await page.evaluate(ownSize, t.i);
+      if (size0 && size1 && Math.max(Math.abs(size0[0] - size1[0]), Math.abs(size0[1] - size1[1])) > 2) out.bad.push(`${t.label}: the control changes size when selected (${Math.round(size0[0])}x${Math.round(size0[1])} to ${Math.round(size1[0])}x${Math.round(size1[1])} px)`);
+      else out.info.push(`${t.label}: click revealed or hid content, shift test skipped`);
+      continue;
+    }
     const h2 = diff(hover, clicked);
     if (h2.length) out.bad.push(`${t.label}: state change shifts layout (${h2.slice(0, 2).join('; ')})`);
+  }
+  return out;
+}
+
+// ---- choice-marks -----------------------------------------------------------------------
+// Option cards and choice chips show the selection with border, tint and weight: no radio, checkbox or tick mark,
+// and no empty slot reserved for one. A card or chip is a radio, checkbox or pressed control with its own border or fill.
+
+function measureChoiceMarks() {
+  const T = window.__taste;
+  const out = { checked: 0, bad: [] };
+  const shown = (cs) => cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.05;
+  const boxy = (el) => {
+    const r = el.getBoundingClientRect();
+    for (const n of [el, ...el.children]) {
+      const nr = n.getBoundingClientRect();
+      if (nr.width * nr.height < r.width * r.height * 0.7) continue;
+      const cs = getComputedStyle(n);
+      if (T.alpha(cs.backgroundColor) > 0.03 || cs.boxShadow !== 'none') return true;
+      if (['Top', 'Right', 'Bottom', 'Left'].every((s) => parseFloat(cs[`border${s}Width`]) >= 1 && T.alpha(cs[`border${s}Color`]) > 0)) return true;
+    }
+    return false;
+  };
+  const TICK = /[✓✔☑●○◉•]/;
+  // Small square boxes (8-28 px) inside the member, pseudo elements included: [path, shown, inFlow, ringed, filled].
+  const marks = (m) => {
+    const res = [];
+    const nodes = [m, ...m.querySelectorAll('*')].slice(0, 40);
+    nodes.forEach((n, k) => {
+      const parts = [[`${k}`, getComputedStyle(n), n === m ? null : n.getBoundingClientRect(), n]];
+      for (const ps of ['::before', '::after']) {
+        const p = getComputedStyle(n, ps);
+        if (p.content && p.content !== 'none' && p.content !== 'normal') parts.push([`${k}${ps}`, p, null, null]);
+      }
+      for (const [path, cs, rect, node] of parts) {
+        if (node && node.matches('input:not([type=radio], [type=checkbox])')) continue;
+        if (node && (node.innerText || '').trim() && !TICK.test((node.innerText || '').trim())) continue;
+        const w = rect ? rect.width : parseFloat(cs.width), h = rect ? rect.height : parseFloat(cs.height);
+        if (!(w >= 8 && w <= 28 && h >= 8 && h <= 28 && Math.abs(w - h) <= 4)) continue;
+        const native = node && node.matches('input[type=radio], input[type=checkbox]') && cs.appearance !== 'none' && !/rect\(0|inset\(50%/.test(cs.clip + cs.clipPath);
+        const ringed = native || ['Top', 'Right', 'Bottom', 'Left'].every((s) => parseFloat(cs[`border${s}Width`]) >= 1 && T.alpha(cs[`border${s}Color`]) > 0);
+        const filled = T.alpha(cs.backgroundColor) > 0.05 || cs.backgroundImage !== 'none' || (node && /^(svg|img)$/i.test(node.tagName)) || TICK.test(cs.content || '') || (node && TICK.test(node.innerText || ''));
+        const inFlow = !/absolute|fixed/.test(cs.position);
+        const bg = /rgba?\(([^)]*)\)/.exec(cs.backgroundColor), ch = bg ? bg[1].split(/[,/ ]+/).filter(Boolean).map(parseFloat) : [];
+        const hollow = native || T.alpha(cs.backgroundColor) <= 0.05 || ch.slice(0, 3).every((v) => v >= 235);
+        if (node && node.matches('input') && !native && !ringed && !filled) continue;
+        res.push({ path, shown: shown(cs) && (!node || T.visible(node)), inFlow, ringed, filled, native, hollow });
+      }
+    });
+    return res;
+  };
+  const seen = new Set();
+  const members = T.pick('[role=radio]:not(input), [role=checkbox]:not(input), [aria-pressed], input[type=radio], input[type=checkbox]')
+    .map((el) => (el.tagName === 'INPUT' ? (el.labels && el.labels[0]) || el.closest('label') || el : el))
+    .filter((el) => el && el.tagName !== 'INPUT' && !el.closest('table, [role=grid], [role=switch]') && !seen.has(el) && seen.add(el) && boxy(el));
+  const groups = new Map();
+  for (const m of members) { const g = m.parentElement; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(m); }
+  for (const [, ms] of groups) {
+    if (ms.length < 2) continue;
+    out.checked += ms.length;
+    const info = ms.map((m) => ({ m, sel: T.selected(m), marks: marks(m) }));
+    const on = info.filter((x) => x.sel), off = info.filter((x) => !x.sel);
+    let hit = null;
+    for (const x of info) {
+      const k = x.marks.find((mk) => mk.shown && mk.native);
+      if (k) { hit = `${T.label(x.m)}: a native radio or checkbox shows inside the card or chip`; break; }
+      const ring = x.marks.find((mk) => mk.shown && mk.ringed && mk.hollow && !x.sel);
+      if (ring) { hit = `${T.label(x.m)}: a drawn radio or checkbox ring sits inside the card or chip`; break; }
+    }
+    if (!hit && on.length && off.length) {
+      const offShown = new Set(off[0].marks.filter((mk) => mk.shown).map((mk) => mk.path));
+      const tick = on[0].marks.find((mk) => mk.shown && (mk.filled || mk.ringed) && !offShown.has(mk.path));
+      if (tick) hit = `${T.label(on[0].m)}: a tick or dot appears inside the card or chip when selected`;
+    }
+    if (!hit) {
+      const slot = off.find((x) => x.marks.some((mk) => !mk.shown && mk.inFlow && mk.path !== '0'));
+      if (slot) hit = `${T.label(slot.m)}: an empty slot is reserved for a tick inside the chip`;
+    }
+    if (!hit) {
+      // Padding parity on short chips: visible content sits centred, left and right insets within 8 px.
+      for (const x of off) {
+        const r = x.m.getBoundingClientRect(), t = (x.m.innerText || '').trim();
+        if (r.height > 56 || !t || t.length > 28 || /\n/.test(t)) continue;
+        const tw = document.createTreeWalker(x.m, NodeFilter.SHOW_TEXT); const tr = [];
+        for (let n = tw.nextNode(); n; n = tw.nextNode()) { if (!n.textContent.trim() || !T.visible(n.parentElement)) continue; const q = document.createRange(); q.selectNodeContents(n); tr.push(...[...q.getClientRects()].filter((z) => z.width >= 2)); }
+        for (const v of x.m.querySelectorAll('*')) if (!v.closest('svg') || v.tagName.toLowerCase() === 'svg') { if ((v.tagName.toLowerCase() === 'svg' || !v.children.length) && T.visible(v) && v.getBoundingClientRect().width >= 4) tr.push(v.getBoundingClientRect()); }
+        if (!tr.length) continue;
+        const l = Math.min(...tr.map((q) => q.left)) - r.left, rr = r.right - Math.max(...tr.map((q) => q.right));
+        if (Math.abs(l - rr) > 8 && l + rr < 120) { hit = `${T.label(x.m)}: label sits off-centre (insets ${Math.round(l)} and ${Math.round(rr)} px)`; break; }
+      }
+    }
+    if (hit) out.bad.push(hit);
+  }
+  return out;
+}
+
+// ---- field-button-align -----------------------------------------------------------------
+// A button beside a field (Create, Add, Apply, Search) shares the field's top and bottom edges, or at least its centre.
+// A guessed margin-top that lands on the label or hint instead of the input fails.
+
+function measureFieldButtons() {
+  const T = window.__taste;
+  const out = { checked: 0, bad: [] };
+  const fields = [...document.querySelectorAll('input:not([type=hidden], [type=checkbox], [type=radio], [type=range], [type=button], [type=submit], [type=reset]), select')].filter((f) => T.visible(f));
+  const pinned = (n) => { for (; n && n !== document.body; n = n.parentElement) if (/fixed|sticky/.test(getComputedStyle(n).position)) return true; return false; };
+  const buttons = [...document.querySelectorAll('button, [role=button], a.btn, input[type=submit], input[type=button]')].filter((b) => T.visible(b) && !pinned(b));
+  for (const f of fields) {
+    const fr = f.getBoundingClientRect();
+    if (fr.height < 24 || fr.height > 72) continue;
+    for (const b of buttons) {
+      if (f.contains(b) || b.contains(f)) continue;
+      const br = b.getBoundingClientRect();
+      const gap = br.left >= fr.right - 1 ? br.left - fr.right : fr.left >= br.right - 1 ? fr.left - br.right : -1;
+      if (gap < 0 || gap > 48 || br.height > fr.height * 1.6) continue;
+      if (br.bottom <= fr.top + 4 || br.top >= fr.bottom - 4) continue; // not on the field's row
+      out.checked++;
+      const dt = Math.abs(br.top - fr.top), db = Math.abs(br.bottom - fr.bottom), dc = Math.abs((br.top + br.bottom) / 2 - (fr.top + fr.bottom) / 2);
+      if (Math.min(dt, db, dc) > 3) out.bad.push(`${T.label(b)} sits ${Math.round((br.top + br.bottom) / 2 - (fr.top + fr.bottom) / 2)} px off the centre of ${T.label(f)} beside it (top ${Math.round(br.top - fr.top)}, bottom ${Math.round(br.bottom - fr.bottom)} px)`);
+    }
+  }
+  return out;
+}
+
+// ---- temp-ui ----------------------------------------------------------------------------
+// Temporary UI must not show at rest: an element with the hidden attribute that CSS still renders, or a save bar
+// (Save with Discard or Cancel) that is pinned or disabled on a page the user has not changed yet.
+
+function measureTempUi() {
+  const T = window.__taste;
+  const out = { checked: 0, bad: [] };
+  for (const el of document.querySelectorAll('body [hidden]')) {
+    out.checked++;
+    if (T.visible(el) && (el.innerText || '').trim()) out.bad.push(`${T.label(el)} has the hidden attribute but CSS still shows it`);
+  }
+  // A Save button beside Discard, Cancel or Revert that is disabled at rest, or pinned (fixed or sticky), on a clean page.
+  const BTN = 'button, [role=button], a.btn, input[type=submit]';
+  for (const save of document.querySelectorAll(BTN)) {
+    if (!T.visible(save) || !/\bsave\b/i.test(save.innerText || save.value || '')) continue;
+    let box = save.parentElement, pair = null;
+    for (let k = 0; k < 3 && box && !pair; k++, box = box.parentElement) pair = [...box.querySelectorAll(BTN)].find((b) => b !== save && T.visible(b) && /\b(discard|cancel|revert|reset)\b/i.test(b.innerText || ''));
+    if (!pair) continue;
+    out.checked++;
+    let pinned = false;
+    for (let n = save; n && n !== document.body; n = n.parentElement) if (/fixed|sticky/.test(getComputedStyle(n).position)) { pinned = true; break; }
+    const off = T.disabled(save);
+    if (off || pinned) { out.bad.push(`${T.label(save)}: the save bar shows before anything changed (${off ? 'Save disabled at rest' : 'pinned at rest'})`); break; }
   }
   return out;
 }
@@ -772,12 +992,292 @@ function measureAccentBars() {
   return out;
 }
 
+// ---- owner calibration: centred-hero, yellow-ui, small-text ---------------------------------
+// From the owner's blind votes (v010c owner profile, rules R2, R4, R5). Measured at 1440 x 900.
+// centred-hero: an h1 of 40px+ in the first viewport whose text is centred (text-align center, or equal side gaps)
+//   with no visual (image, svg, mockup, card) beside it. Training: caught 3 of 3 centred heroes, 0 of 63 others.
+// yellow-ui: a solid or gradient fill of 500 px2+ with hue 39-100, saturation 0.6+, lightness 0.35-0.8, outside
+//   svg, img and figure; status chips (Warning, Pending, Late...) are exempt. Override when yellow is the brand.
+// small-text: on a form page (3+ labelled fields, a radio group counts once; 4+ when the page also has a data table, chart or 3+ big figures),
+//   more than 20% of text characters below 14px. Text of 12px+ inside tables and lists (outside the form) is exempt.
+
+function measureCentredHero() {
+  const out = { checked: 0, bad: [], info: [] };
+  const vw = innerWidth, vh = innerHeight;
+  const vis = (el) => { const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false; const r = el.getBoundingClientRect(); return r.width >= 2 && r.height >= 2; };
+  const h1 = [...document.querySelectorAll('h1')].find((h) => vis(h) && h.getBoundingClientRect().top < vh);
+  if (!h1) return out;
+  const fs = parseFloat(getComputedStyle(h1).fontSize);
+  if (fs < 40) return out; // a hero headline only
+  out.checked = 1;
+  const range = document.createRange(); range.selectNodeContents(h1);
+  const rects = [...range.getClientRects()].filter((r) => r.width > 1 && r.height > 1);
+  if (!rects.length) return out;
+  const left = Math.min(...rects.map((r) => r.left)), right = Math.max(...rects.map((r) => r.right));
+  const top = Math.min(...rects.map((r) => r.top)), bottom = Math.max(...rects.map((r) => r.bottom));
+  const centre = (left + right) / 2;
+  const ta = getComputedStyle(h1).textAlign;
+  const gapsEqual = Math.abs(left - (vw - right)) < 0.03 * vw && left > 0.15 * vw;
+  const centred = Math.abs(centre - vw / 2) < 0.04 * vw && (ta === 'center' || gapsEqual);
+  out.info.push(`h1 ${Math.round(fs)}px, text centre at ${Math.round(centre / vw * 100)}% of the width, text-align ${ta}`);
+  if (!centred) return out;
+  // A visual beside the headline (split hero) is not the stack.
+  const beside = [...document.querySelectorAll('img, svg, canvas, video, picture, [role=img], figure, [class*=mock], [class*=visual], [class*=art], [class*=illus], [class*=preview], [class*=device], [class*=phone], [class*=card]')].some((v) => {
+    if (h1.contains(v) || v.contains(h1) || !vis(v)) return false;
+    const r = v.getBoundingClientRect();
+    if (r.width < 160 || r.height < 120 || r.top > vh) return false;
+    const overlapsRow = r.bottom > top && r.top < bottom + 160;
+    return overlapsRow && (r.right <= left + 8 || r.left >= right - 8);
+  });
+  if (beside) { out.info.push('centred h1 with a visual beside it'); return out; }
+  out.bad.push(`h1 "${(h1.innerText || '').trim().slice(0, 30)}" is a centred hero stack (text centre at ${Math.round(centre / vw * 100)}% of the width, no visual beside it)`);
+  return out;
+}
+
+function measureYellowUi() {
+  const out = { checked: 0, bad: [], info: [] };
+  const vis = (el) => { const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false; const r = el.getBoundingClientRect(); return r.width >= 2 && r.height >= 2; };
+  const parse = (c) => { const m = /rgba?\(([^)]*)\)/.exec(c || ''); if (!m) return null; const p = m[1].split(/[,/ ]+/).filter(Boolean).map(parseFloat); return { r: p[0], g: p[1], b: p[2], a: p.length > 3 ? p[3] : 1 }; };
+  const hsl = ({ r, g, b }) => { r /= 255; g /= 255; b /= 255; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return { h: 0, s: 0, l }; const s = d / (1 - Math.abs(2 * l - 1)); let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; return { h, s, l }; };
+  const isYellow = (x) => x.h >= 39 && x.h <= 100 && x.s >= 0.6 && x.l >= 0.35 && x.l <= 0.8;
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const ACTION = 'button, [role=button], a[href], input[type=submit]';
+  out.checked = 1;
+  // Brand hue = the logo's colour (text, svg fill or fill) near the top of the page.
+  const logo = [...document.querySelectorAll('[class*=logo], [class*=brand], [class*=wordmark], [aria-label*=home i]')]
+    .find((e) => vis(e) && e.getBoundingClientRect().top + scrollY < 240 && !e.closest('footer'));
+  // Most of the logo's saturated colours (its text, its fill, its svg shapes) are yellow: a yellow dot in a navy logo is not.
+  const logoCols = logo ? [getComputedStyle(logo).color, getComputedStyle(logo).backgroundColor, ...[...logo.querySelectorAll('svg :is(path, rect, circle, ellipse, polygon, text)')].slice(0, 8).map((e) => getComputedStyle(e).fill)] : [];
+  const satCols = logoCols.map(parse).filter((c) => c && c.a >= 0.6).map(hsl).filter((x) => x.s >= 0.35 && x.l >= 0.12 && x.l <= 0.88);
+  const brandYellow = satCols.filter(isYellow).length * 2 > satCols.length;
+  const hits = [];
+  for (const el of document.querySelectorAll('body *')) {
+    if (el.closest('svg, picture, figure, [role=img], canvas') || el.tagName === 'IMG' || !vis(el)) continue;
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    const area = r.width * r.height;
+    if (area < 500) continue;
+    const cols = [parse(cs.backgroundColor)];
+    for (const m of (cs.backgroundImage || '').matchAll(/rgba?\([^)]*\)/g)) cols.push(parse(m[0]));
+    const y = cols.filter((c) => c && c.a >= 0.6).map(hsl).find(isYellow);
+    const status = /^(warning|warn|pending|due|late|low|at risk|review|delayed|overdue|paused|draft|caution)\b/i.test((el.innerText || '').trim());
+    if (!y || status || (el.parentElement && hits.some((h) => h.el.contains(el)))) continue;
+    const kind = el.matches(ACTION) ? 'button' : el.matches('progress, [role=progressbar], [class*=progress], [class*=bar]') ? 'bar' : 'fill';
+    // A call-to-action panel: holds a link or button, is not a strip or badge, and covers under 15% of the viewport.
+    const strip = (r.height <= 64 && r.width >= vw * 0.5) || /bar|stripe|progress|badge|tag|pill|banner|announce|ribbon|ticker|marquee/i.test(typeof el.className === 'string' ? el.className : '');
+    const cta = kind === 'button' || (kind === 'fill' && !strip && !!el.querySelector(ACTION) && area <= vw * vh * 0.15);
+    hits.push({ el, kind, cta, h: Math.round(y.h), area, name: el.tagName.toLowerCase() + (typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : '') });
+  }
+  if (!hits.length) return out;
+  const groups = new Map();
+  for (const h of hits) { const key = `${h.kind}:${h.h}`; const g = groups.get(key) || { ...h, n: 0, area: 0 }; g.area += h.area; g.n++; groups.set(key, g); }
+  const lines = [...groups.values()].map((g) => `yellow/lime ${g.kind === 'fill' ? 'fill' : g.kind + ' fill'} (hue ${g.h}) on ${g.name}${g.n > 1 ? ` and ${g.n - 1} more` : ''}, ${Math.round(g.area)} px2`);
+  // Yellow is the brand (the logo is yellow), or it marks only the main call to action
+  // (at most one button and one CTA panel): advice to confirm, not a fail. Bars, badges and stripes on another brand fail.
+  if (brandYellow) { out.status = 'WARN'; out.soft = true; out.bad = [`yellow is the brand hue (the logo is yellow): keep yellow fills only if the brief is playful; ${lines.join('; ')}`]; return out; }
+  if (hits.every((h) => h.cta) && hits.filter((h) => h.kind === 'button').length <= 1 && hits.length <= 2) { out.status = 'WARN'; out.soft = true; out.bad = [`yellow/amber marks only the main call to action: fine as one warm CTA hue on a cool brand, else move it to the brand hue; ${lines.join('; ')}`]; return out; }
+  out.bad = lines;
+  return out;
+}
+
+async function measureSmallText() {
+  const out = { checked: 0, bad: [], info: [] };
+  // Wait (max 3 s) while the page still shows a loading state, so a dashboard is measured with its data.
+  const busy = () => [...document.querySelectorAll('[aria-busy=true], [class*=skeleton], .sk, [class*=shimmer], body *')].some((e) => {
+    if (e.matches('body *:not([aria-busy=true], [class*=skeleton], .sk, [class*=shimmer])') && !(e.childElementCount === 0 && /^(loading|updating)\b/i.test((e.textContent || '').trim()))) return false;
+    const r = e.getBoundingClientRect(); return r.width > 2 && r.height > 2 && getComputedStyle(e).display !== 'none';
+  });
+  for (let k = 0; k < 30 && busy(); k++) await new Promise((r) => setTimeout(r, 100));
+  const vis = (el) => { const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false; const r = el.getBoundingClientRect(); return r.width >= 2 && r.height >= 2; };
+  const fields = [...document.querySelectorAll('input:not([type=hidden]), select, textarea, [role=radio], [role=checkbox], [role=switch], [role=combobox]')]
+    .filter((f) => { if (vis(f)) return true; const l = f.labels && f.labels[0]; return !!(l && vis(l)); });
+  // A form page: 3+ fields that sit in a form or carry a visible label (dashboard filters and table cells do not count).
+  const formFields = fields.filter((f) => f.closest('form, fieldset') || (f.labels && [...f.labels].some(vis)));
+  // A radio group (one name) is one question, so a 3-radio range filter counts once.
+  const asked = new Set(formFields.map((f, k) => (f.type === 'radio' && f.name ? 'r:' + f.name : k)));
+  // Dashboards and list pages (a data table, a chart, or 3+ big figures) are exempt unless they hold a real form (5+ fields).
+  const dataTable = [...document.querySelectorAll('table, [role=grid]')].some((g) => vis(g) && g.querySelectorAll('tr, [role=row]').length >= 4);
+  const chart = [...document.querySelectorAll('svg, canvas')].some((g) => { if (!vis(g)) return false; const r = g.getBoundingClientRect(); return r.width >= 240 && r.height >= 120; });
+  const figures = [...document.querySelectorAll('body *')].filter((e) => e.childElementCount === 0 && /^[^a-z]*\d[^a-z]*$/i.test((e.innerText || '').trim()) && parseFloat(getComputedStyle(e).fontSize) >= 24 && vis(e)).length;
+  const dash = dataTable || chart || figures >= 3;
+  if (asked.size < 3 || (asked.size < 4 && dash)) { out.info.push(`not a form page (${asked.size} labelled fields${dash ? ', dashboard or list' : ''})`); return out; }
+  out.checked = 1;
+  const LIST = 'table, [role=grid], [role=row], li, dl';
+  let total = 0, small = 0;
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) {
+    const t = n.nodeValue.replace(/\s+/g, '');
+    if (!t) continue;
+    const el = n.parentElement;
+    if (!el || el.closest('script, style, noscript, svg, [aria-hidden=true], nav, footer') || !vis(el)) continue;
+    const fs = parseFloat(getComputedStyle(el).fontSize);
+    const inList = !!el.closest(LIST) && !el.closest('form, fieldset, label');
+    if (inList && fs >= 12) continue; // meta text in lists and tables may be 12-13px
+    total += t.length;
+    if (fs < 14) small += t.length;
+  }
+  if (!total) return out;
+  const share = small / total;
+  out.info.push(`${Math.round(share * 100)}% of ${total} text characters below 14px (${asked.size} labelled fields)`);
+  if (share > 0.2) out.bad.push(`${Math.round(share * 100)}% of the text on this form page is below 14px (max 20%)`);
+  return out;
+}
+
 // ---- driver -----------------------------------------------------------------------------
 
 const withPage = async (session, url, fn, width = 1440, height = 900) => {
   const page = await session.newPage({ width, height });
   try { await page.goto(url); await page.wait(300); return await fn(page); } finally { await page.close(); }
 };
+
+// Run one in-page measure at 1440 and 390 and merge the findings.
+const bothWidths = async (session, url, fn) => {
+  const seen = new Set(), out = { checked: 0, bad: [] };
+  for (const [w, h] of [[1440, 900], [390, 844]]) {
+    const r = await withPage(session, url, async (p) => { await p.evaluate(install); return p.evaluate(fn); }, w, h);
+    out.checked = Math.max(out.checked, r.checked);
+    for (const b of r.bad) { const k = b.replace(/-?\d+(\.\d+)?/g, '#'); if (!seen.has(k)) { seen.add(k); out.bad.push(w === 390 ? `390 px: ${b}` : b); } }
+  }
+  return out;
+};
+
+// ---- width-sweep ------------------------------------------------------------------------
+// One page, resized through phone, tablet and laptop widths (no reload). Per width: sideways scroll, a top nav whose
+// links wrap onto 2+ rows, buttons in one row of different heights or a short button label on 2+ lines, and text cut
+// by a box with overflow hidden or spilling out of a button. The finding names the first width that fails.
+export const SWEEP_WIDTHS = [320, 390, 600, 834, 1024, 1180, 1440];
+
+function measureSweep() {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const out = { overflow: [], nav: [], buttons: [], clip: [] };
+  const vis = (el) => { const cs = getComputedStyle(el); if (cs.display === 'none' || cs.visibility === 'hidden' || parseFloat(cs.opacity) === 0) return false; const r = el.getBoundingClientRect(); return r.width >= 2 && r.height >= 2; };
+  const lab = (el) => { const t = (el.innerText || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 24); const c = typeof el.className === 'string' && el.className.trim() ? '.' + el.className.trim().split(/\s+/)[0] : ''; return `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${c}${t ? ` "${t}"` : ''}`; };
+  const textRects = (el) => { const r = [], w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); for (let n = w.nextNode(); n; n = w.nextNode()) { if (!n.textContent.trim()) continue; const g = document.createRange(); g.selectNodeContents(n); for (const x of g.getClientRects()) if (x.width >= 2 && x.height >= 2) r.push(x); } return r; };
+  const lines = (el) => { const fs = parseFloat(getComputedStyle(el).fontSize) || 16; const tops = textRects(el).map((x) => x.top).sort((a, b) => a - b); let n = tops.length ? 1 : 0; for (let k = 1; k < tops.length; k++) if (tops[k] - tops[k - 1] > fs * 0.6) n++; return n; };
+  // 1. Sideways scroll (same measure as verify's overflow check).
+  const sw = Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0);
+  if (sw > vw + 1) {
+    let culprit = '';
+    for (const e of document.body.querySelectorAll('*')) {
+      const r = e.getBoundingClientRect();
+      if (r.right <= vw + 1 || r.width === 0 || [...e.children].some((c) => c.getBoundingClientRect().right > vw + 1)) continue;
+      let clipped = false;
+      for (let n = e.parentElement; n && n !== document.body; n = n.parentElement) if (/(auto|scroll|hidden|clip)/.test(getComputedStyle(n).overflowX)) { clipped = true; break; }
+      if (!clipped) { culprit = `, ${lab(e)} ends at ${Math.round(r.right)} px`; break; }
+    }
+    out.overflow.push(`page scrolls sideways by ${sw - vw} px${culprit}`);
+  }
+  // 2. Top nav: links that sit side by side (a row holds 2+) and wrap onto 2+ rows. A vertical list is fine.
+  for (const el of document.querySelectorAll('nav, aside, header, [role=navigation]')) {
+    if (!vis(el) || el.closest('footer, dialog, [role=dialog]') || (el.parentElement && el.parentElement.closest('nav, aside, header, [role=navigation]'))) continue;
+    if (el.getBoundingClientRect().top + scrollY > vh) continue;
+    const linkText = [...el.querySelectorAll('a[href]')].reduce((n, a) => n + (a.innerText || '').trim().length, 0);
+    if (!el.matches('nav, [role=navigation]') && !el.querySelector('nav, [role=navigation]') && linkText < (el.innerText || '').trim().length * 0.6) continue;
+    const groups = new Map();
+    for (const a of el.querySelectorAll('a[href], [role=tab]')) {
+      if (!vis(a) || !(a.innerText || '').trim()) continue;
+      const r = a.getBoundingClientRect();
+      if (r.right <= 0 || r.left >= vw) continue;
+      let p = a.parentElement; if (p && p.tagName === 'LI') p = p.parentElement;
+      if (!groups.has(p)) groups.set(p, []);
+      groups.get(p).push(r.top + r.height / 2);
+    }
+    for (const mids of groups.values()) {
+      if (mids.length < 3) continue;
+      mids.sort((a, b) => a - b);
+      const rows = [1];
+      for (let k = 1; k < mids.length; k++) { if (mids[k] - mids[k - 1] > 12) rows.push(1); else rows[rows.length - 1]++; }
+      if (rows.length >= 2 && Math.max(...rows) >= 2) { out.nav.push(`${lab(el)}: ${mids.length} nav links wrap onto ${rows.length} rows`); break; }
+    }
+  }
+  // 3. Buttons: a short label on 2+ lines; buttons with a visible box in one row with heights 3+ px apart.
+  const BTN = 'button, [role=button], input[type=submit], input[type=button], a[class*=btn], a[class*=button], a[class*=cta]';
+  const boxed = (el) => { const cs = getComputedStyle(el); const bg = /rgba?\(([^)]*)\)/.exec(cs.backgroundColor); const a = bg ? (bg[1].split(/[,/ ]+/).filter(Boolean)[3] ?? 1) : 0; return parseFloat(a) > 0.1 || cs.backgroundImage !== 'none' || (parseFloat(cs.borderTopWidth) >= 1 && !/rgba\([^)]*,\s*0\)|transparent/.test(cs.borderTopColor)) || cs.boxShadow !== 'none'; };
+  const btns = [...document.querySelectorAll(BTN)].filter((b) => { if (!vis(b) || b.matches('[role=tab], [role=radio], [role=checkbox], [role=switch]')) return false; const r = b.getBoundingClientRect(); return r.height <= 80 && r.width >= 24 && r.right > 0 && r.left < vw; });
+  const byParent = new Map();
+  for (const b of btns) {
+    const t = (b.innerText || b.value || '').trim();
+    const wideDisclosure = b.matches('[aria-expanded], summary') && b.getBoundingClientRect().width >= vw * 0.5;
+    if (t && t.length <= 32 && !/\n/.test(t) && b.tagName !== 'INPUT' && !wideDisclosure && lines(b) >= 2) out.buttons.push(`${lab(b)} label wraps onto ${lines(b)} lines`);
+    if (!boxed(b) || !t || b.getBoundingClientRect().height > 64) continue; // text buttons up to 64 px; a tall picker beside an icon button is another kind
+    if (!byParent.has(b.parentElement)) byParent.set(b.parentElement, []);
+    byParent.get(b.parentElement).push(b);
+  }
+  for (const kids of byParent.values()) {
+    if (kids.length < 2) continue;
+    const rs = kids.map((b) => [b, b.getBoundingClientRect()]).sort((x, y) => x[1].top - y[1].top);
+    for (let k = 0; k < rs.length; k++) for (let j = k + 1; j < rs.length; j++) {
+      const [a, ra] = rs[k], [b, rb] = rs[j];
+      const overlap = Math.min(ra.bottom, rb.bottom) - Math.max(ra.top, rb.top);
+      if (overlap < Math.min(ra.height, rb.height) / 2) continue;
+      if (Math.abs(ra.height - rb.height) > 2) { out.buttons.push(`${lab(a)} and ${lab(b)} share a row at ${Math.round(ra.height)} / ${Math.round(rb.height)} px tall`); k = j = rs.length; }
+    }
+  }
+  // 4. Text cut: a text line that is partly inside a box with overflow hidden or clip and sticks out by 3+ px
+  //    (ellipsis and line-clamp are deliberate; a scroller scrolls; a line fully outside is a hidden slide), or button text outside its button.
+  const seen = new Set();
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let budget = 4000;
+  for (let n = w.nextNode(); n && budget-- > 0 && out.clip.length < 3; n = w.nextNode()) {
+    const host = n.parentElement;
+    if (!n.textContent.trim() || !host || seen.has(host) || !vis(host) || host.closest('svg, select, option, script, style, noscript, textarea')) continue;
+    let box = null, ox = false, oy = false, deliberate = false;
+    for (let e = host; e && e !== document.body; e = e.parentElement) {
+      const cs = getComputedStyle(e);
+      if (/ellipsis/.test(cs.textOverflow) || (cs.webkitLineClamp && cs.webkitLineClamp !== 'none')) deliberate = true;
+      if (cs.transform !== 'none' || (e.getAnimations && e.getAnimations().length)) deliberate = true; // ticker or carousel track
+      if (cs.overflowX === 'visible' && cs.overflowY === 'visible') continue;
+      if (/auto|scroll/.test(cs.overflowX + cs.overflowY)) { deliberate = true; break; }
+      if (cs.clip !== 'auto' || cs.clipPath !== 'none') { deliberate = true; break; }
+      box = e; ox = cs.overflowX !== 'visible'; oy = cs.overflowY !== 'visible'; break;
+    }
+    const g = document.createRange(); g.selectNodeContents(n);
+    const rects = [...g.getClientRects()].filter((x) => x.width >= 2 && x.height >= 2);
+    const dy = Math.max(3, 0.3 * (parseFloat(getComputedStyle(host).fontSize) || 16)); // a line-height under 1 makes the text box taller than the glyphs
+    if (box && !deliberate) {
+      const b = box.getBoundingClientRect();
+      if (b.width > 8 && b.height > 8) {
+        const L = b.left + box.clientLeft, T = b.top + box.clientTop, R = L + box.clientWidth, B = T + box.clientHeight;
+        const cut = rects.find((x) => x.right > L + 1 && x.left < R - 1 && x.bottom > T + 1 && x.top < B - 1
+          && ((ox && (x.right > R + 2 || x.left < L - 2)) || (oy && (x.bottom > B + dy || x.top < T - dy))));
+        if (cut) { seen.add(host); out.clip.push(`${lab(host)} text is cut by ${lab(box)} (overflow hidden)`); continue; }
+      }
+    }
+    const btn = host.closest(BTN);
+    if (btn && btns.includes(btn) && !deliberate) {
+      const b = btn.getBoundingClientRect();
+      if (rects.some((x) => x.right > b.right + 2 || x.left < b.left - 2 || x.bottom > b.bottom + dy || x.top < b.top - dy)) { seen.add(host); out.clip.push(`${lab(btn)} label spills out of its box`); }
+    }
+  }
+  return out;
+}
+
+const SWEEP_FIX = {
+  overflow: 'min-width: 0 on flex and grid children, max-width: 100%, overflow-wrap: anywhere, or a scroll container for a wide table',
+  nav: 'nav that no longer fits on one row becomes a menu button (aria-expanded) at that width, or a scrolling rail of whole items',
+  buttons: 'buttons in a row share one min-height (inline-flex, align-items: center); short labels stay on one line (white-space: nowrap) and the row wraps by whole buttons (.cluster)',
+  clip: 'no fixed height or width plus overflow: hidden on a box that holds text; let it grow (min-height), or truncate on purpose with text-overflow: ellipsis',
+};
+
+async function widthSweep(session, url) {
+  const page = await session.newPage({ width: 1440, height: 900 });
+  const first = {}, also = {};
+  try {
+    await page.goto(url);
+    await page.wait(300);
+    for (const w of SWEEP_WIDTHS) {
+      await page.resize(w, w <= 480 ? 844 : 900);
+      await page.wait(120);
+      const m = await page.evaluate(measureSweep);
+      for (const [k, list] of Object.entries(m)) {
+        if (!list.length) continue;
+        if (!first[k]) first[k] = { w, list }; else (also[k] ||= []).push(w);
+      }
+    }
+  } finally { await page.close(); }
+  const bad = Object.entries(first).map(([k, { w, list }]) => `first fails at ${w} px: ${list[0]}${list.length > 1 ? ` (+${list.length - 1} more)` : ''}${also[k] ? `; also at ${also[k].join(', ')}` : ''} (fix: ${SWEEP_FIX[k]})`);
+  return { checked: SWEEP_WIDTHS.length, bad, info: [`widths ${SWEEP_WIDTHS.join(', ')}`] };
+}
 
 const RUNNERS = {
   'worst-case-text': async (session, url) => {
@@ -802,9 +1302,17 @@ const RUNNERS = {
   'select-chevron': (s, u) => withPage(s, u, async (p) => { await p.evaluate(install); return p.evaluate(measureChevrons); }),
   'layout-stable': (s, u) => withPage(s, u, layoutStable),
   'accent-bar': (s, u) => withPage(s, u, async (p) => { await p.evaluate(install); return p.evaluate(measureAccentBars); }),
+  'choice-marks': (s, u) => bothWidths(s, u, measureChoiceMarks),
+  'field-button-align': (s, u) => bothWidths(s, u, measureFieldButtons),
+  'temp-ui': (s, u) => bothWidths(s, u, measureTempUi),
+  'centred-hero': (s, u) => withPage(s, u, (p) => p.evaluate(measureCentredHero)),
+  'yellow-ui': (s, u) => withPage(s, u, (p) => p.evaluate(measureYellowUi)),
+  'small-text': (s, u) => withPage(s, u, (p) => p.evaluate(measureSmallText)),
+  'width-sweep': (s, u) => widthSweep(s, u),
 };
 
-// Returns { name: { status: 'PASS' | 'FAIL' | 'WARN' | 'NA' | 'ERROR', checked, findings, info } }. NA means nothing on the page to check.
+// Returns { name: { status: 'PASS' | 'FAIL' | 'WARN' | 'NA' | 'ERROR', checked, findings, info, soft? } }. NA means nothing on the page to check.
+// WARN with soft: true is advice to confirm (yellow-ui); WARN without it means the probe did not complete.
 export async function runTasteProbes(url, { session, only = PROBES, skip = [] } = {}) {
   const results = {};
   for (const name of PROBES) {
@@ -813,7 +1321,7 @@ export async function runTasteProbes(url, { session, only = PROBES, skip = [] } 
     try {
       const r = await RUNNERS[name](session, url);
       const findings = [...new Set(r.bad)];
-      results[name] = { status: r.status || (findings.length ? 'FAIL' : r.checked ? 'PASS' : 'NA'), checked: r.checked, findings, info: r.info || [] };
+      results[name] = { status: r.status || (findings.length ? 'FAIL' : r.checked ? 'PASS' : 'NA'), checked: r.checked, findings, info: r.info || [], ...(r.soft ? { soft: true } : {}) };
     } catch (error) {
       results[name] = { status: 'ERROR', checked: 0, findings: [String(error.message).split('\n')[0]], info: [] };
     }
